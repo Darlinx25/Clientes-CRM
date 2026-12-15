@@ -29,7 +29,7 @@ interface EditTimelineItemDialogProps {
   onClose: () => void;
   onSave: () => void;
   onDelete: () => void;
-  type: 'note' | 'activity';
+  type: 'note' | 'activity' | 'work';
   values: TimelineItemValues;
   onChange: (values: TimelineItemValues) => void;
   allContacts: { ID: number; firstname: string; lastname: string; nickname?: string }[];
@@ -52,7 +52,8 @@ export default function EditTimelineItemDialog({
   };
 
   const handleDelete = () => {
-    if (window.confirm(t('contactDetail.confirmDelete'))) {
+    const message = type === 'work' ? t('contactDetail.confirmDeleteWork') : t('contactDetail.confirmDelete');
+    if (window.confirm(message)) {
       onDelete();
     }
   };
@@ -60,31 +61,36 @@ export default function EditTimelineItemDialog({
   return (
     <AppDialog open={open} onClose={onClose} maxWidth="md" fullWidth>
       <DialogTitle>
-        {type === 'note' ? t('contactDetail.editNote') : t('contactDetail.editActivity')}
+        {type === 'note'
+          ? t('contactDetail.editNote')
+          : type === 'work'
+            ? t('workDialog.editTitle')
+            : t('contactDetail.editActivity')}
       </DialogTitle>
       <DialogContent>
-        {type === 'note' ? (
-          // Edit Note
+        {type === 'note' || type === 'work' ? (
+          // Notes and works share the same edit flow; a work keeps its date.
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 1 }}>
             <TextField
               fullWidth
               value={values.noteTitle || ''}
               onChange={(e) => onChange({ ...values, noteTitle: e.target.value })}
-              label={t('noteDialog.noteTitle')}
+              label={type === 'work' ? t('workDialog.workTitle') : t('noteDialog.noteTitle')}
               autoFocus
             />
             <TextField
               fullWidth
               multiline
-              rows={6}
+              rows={type === 'work' ? 5 : 6}
               value={values.noteContent || ''}
               onChange={(e) => onChange({ ...values, noteContent: e.target.value })}
-              label={t('noteDialog.content')}
-              placeholder={t('noteDialog.contentPlaceholder')}
+              label={type === 'work' ? t('workDialog.description') : t('noteDialog.content')}
+              placeholder={type === 'work' ? undefined : t('noteDialog.contentPlaceholder')}
             />
             <TextField
               fullWidth
               type="date"
+              disabled={type === 'work'}
               value={values.noteDate || ''}
               onChange={(e) => onChange({ ...values, noteDate: e.target.value })}
               label={t('noteDialog.date')}

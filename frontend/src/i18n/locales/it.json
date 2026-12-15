@@ -292,7 +292,12 @@
     "archivedBadge": "Archiviato",
     "archiveConfirmation": "Sei sicuro di voler archiviare questo contatto? Tutti i promemoria verranno eliminati. Potrai ripristinarlo in seguito, ma i promemoria non verranno recuperati.",
     "notesTab": "Note",
-    "worksTab": "Lavori"
+    "worksTab": "Lavori",
+    "confirmDeleteWork": "Sei sicuro di voler eliminare questo lavoro? Verrà archiviato.",
+    "viewDeletedWorks": "Vedi eliminati",
+    "deletedWorks": "Lavori eliminati",
+    "noDeletedWorks": "Nessun lavoro eliminato",
+    "deletedAt": "Eliminato"
   },
   "noteDialog": {
     "title": "Aggiungi Nota",

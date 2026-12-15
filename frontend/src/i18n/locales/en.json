@@ -294,7 +294,12 @@
     "archivedBadge": "Archived",
     "archiveConfirmation": "Are you sure you want to archive this contact? All reminders will be deleted. You can unarchive later, but reminders won't be restored.",
     "notesTab": "Notes",
-    "worksTab": "Jobs"
+    "worksTab": "Jobs",
+    "confirmDeleteWork": "Are you sure you want to delete this job? It will be archived.",
+    "viewDeletedWorks": "View deleted",
+    "deletedWorks": "Deleted jobs",
+    "noDeletedWorks": "No deleted jobs",
+    "deletedAt": "Deleted"
   },
   "noteDialog": {
     "title": "Add Note",

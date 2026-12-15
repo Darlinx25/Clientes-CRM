@@ -121,7 +121,7 @@ export default function AddNoteDialog({ open, onClose, onSave, contactRequired =
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             fullWidth
-            autoFocus
+            autoFocus={!contactRequired}
           />
           <TextField
             label={t('noteDialog.content')}

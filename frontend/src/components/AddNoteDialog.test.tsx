@@ -13,6 +13,7 @@ test('asks for the client before the note title', () => {
 
   const inputs = Array.from(document.querySelectorAll('input'));
   expect(inputs[0].getAttribute('placeholder')).toContain('Buscá por nombre del cliente');
+  expect(inputs[0]).toHaveFocus();
 
   const labels = Array.from(document.querySelectorAll('label')).map((label) => label.textContent || '');
   expect(labels[0]).toContain('Cliente');

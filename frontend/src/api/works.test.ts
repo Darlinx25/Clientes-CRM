@@ -12,6 +12,7 @@ import {
   createWork,
   exportContactWorksXLSX,
   getContactWorks,
+  getDeletedContactWorks,
   getWorks,
   updateWorkBillingStatus,
 } from './works';
@@ -35,6 +36,13 @@ describe('works API', () => {
   test('lists works for one client', async () => {
     await getContactWorks(8, { page: 1, limit: 10 });
     expect(mockedFetch).toHaveBeenCalledWith('/api/v1/contacts/8/works?page=1&limit=10', {
+      headers: { 'Content-Type': 'application/json' },
+    });
+  });
+
+  test('lists archived works for one client', async () => {
+    await getDeletedContactWorks(8);
+    expect(mockedFetch).toHaveBeenCalledWith('/api/v1/contacts/8/works?deleted=true', {
       headers: { 'Content-Type': 'application/json' },
     });
   });

@@ -305,7 +305,11 @@
     "noDeletedNotes": "No hay notas eliminadas",
     "deletedAt": "Eliminada",
     "notesTab": "Notas",
-    "worksTab": "Trabajos"
+    "worksTab": "Trabajos",
+    "confirmDeleteWork": "¿Estás seguro de que quieres eliminar este trabajo? Se archivará.",
+    "viewDeletedWorks": "Ver eliminados",
+    "deletedWorks": "Trabajos eliminados",
+    "noDeletedWorks": "No hay trabajos eliminados"
   },
   "noteEdited": {
     "edited": "Editada",

@@ -134,6 +134,32 @@ crear una nota el primer campo es el cliente.
   vista compacta con “Registrado por”.
 - Migración 000041 aplica sobre DB existente sin perder datos; tests/lint pasan.
 
+## Correcciones posteriores a la entrega
+
+- Objetivo: alinear los trabajos con el comportamiento de las notas y quitar
+  ruido en el detalle del cliente.
+- Cambios:
+  - En el detalle del cliente, los trabajos se muestran como una lista compacta
+    (sin encabezados de tabla ni columnas anchas): título, “Registrado por”,
+    fecha, estado de facturación y acciones en una sola fila; la descripción se
+    despliega solo al abrirla. La tabla ancha sigue usándose solo en `/works`.
+  - Edición/borrado de trabajos solo desde el detalle del cliente, con el mismo
+    patrón de las notas: icono de editar en la fila, diálogo de edición y
+    confirmación antes de borrar. El borrado sigue siendo soft delete
+    (`deleted_at`) y se puede consultar en una vista discreta “Ver eliminados”.
+    En `/works` se quitan las acciones de editar/borrar (solo alta, filtros y
+    exportación).
+  - `AddNoteDialog`: cuando el cliente es obligatorio, el foco va al selector
+    de Cliente y el título deja de tener `autoFocus` (antes competían dos
+    `autoFocus` y ganaba el título).
+  - `/works` usa el mismo rango por defecto de meses hacia atrás que la línea
+    de tiempo (configurable por el admin; `0` = sin filtro), y respeta cambios
+    manuales del usuario.
+- Datos/migración: sin migración nueva. `work_items.deleted_at` ya existe desde
+  `000041`; el listado `?deleted=true` es solo lectura.
+- Pruebas: backend de listado de trabajos eliminados, API de works (foco/URLs),
+  foco de `AddNoteDialog`, y gate completo (`release-check`, `test-upgrade`).
+
 ## Resultado
 
 - Qué se hizo realmente:
@@ -157,6 +183,11 @@ crear una nota el primer campo es el cliente.
     exportación Excel con los filtros vigentes; los trabajos se muestran en
     tabla compacta con “Registrado por” y acciones.
   - Traducciones agregadas en es/en/de/fr/it.
+  - Correcciones posteriores: lista compacta de trabajos en el detalle del
+    cliente (sin columnas anchas ni filas vacías), edición/borrado solo desde
+    el detalle con confirmación y soft delete consultable en “Ver eliminados”,
+    foco del alta de notas en Cliente, y rango por defecto de meses compartido
+    con la línea de tiempo en `/works`.
 - Desvíos / qué quedó fuera:
   - Se incluyó editar/eliminar trabajos (el backend del spec ya lo contemplaba)
     para que el alta no quede sin corrección; no se agregó adjuntos ni vista
@@ -169,6 +200,9 @@ crear una nota el primer campo es el cliente.
     dirty schema y DB nueva) — OK.
   - `go test ./controllers -run TestWorkItemCRUDAndExport -count=1` — OK.
   - Tests nueva API de works, ruta inicial y orden del alta de notas — OK.
+  - Correcciones: `go test ./...` (incluye archivado/listado de trabajos
+    eliminados), test de foco de `AddNoteDialog`, test de confirmación de borrado
+    de trabajo y tests de filtro por meses de `/works` — OK.
 - Pendientes / seguimiento:
   - No se hicieron commit, bump de versión ni release; requieren solicitud
     explícita.

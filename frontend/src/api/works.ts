@@ -9,6 +9,8 @@ export interface WorkItem {
   contact_id: number;
   CreatedAt: string;
   UpdatedAt: string;
+  DeletedAt?: string | null;
+  deleted_at?: string | null;
   original_title?: string;
   original_content?: string;
   author_name?: string;
@@ -48,6 +50,13 @@ export async function getWorks(params: GetWorksParams = {}): Promise<WorksRespon
 
 export async function getContactWorks(contactId: string | number, params: GetWorksParams = {}): Promise<WorksResponse> {
   const response = await apiFetch(`${API_BASE_URL}/contacts/${contactId}/works?${buildParams(params)}`, { headers: getAuthHeaders() });
+  if (!response.ok) throw await parseErrorResponse(response);
+  return response.json();
+}
+
+// Archived (soft-deleted) works for one client, shown only in a discreet view.
+export async function getDeletedContactWorks(contactId: string | number): Promise<WorksResponse> {
+  const response = await apiFetch(`${API_BASE_URL}/contacts/${contactId}/works?deleted=true`, { headers: getAuthHeaders() });
   if (!response.ok) throw await parseErrorResponse(response);
   return response.json();
 }

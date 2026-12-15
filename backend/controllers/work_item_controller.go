@@ -193,6 +193,22 @@ func GetWorksForContact(c *gin.Context) {
 		}
 		return
 	}
+	// Deleted works are listed separately so the normal list stays clean while
+	// the client detail can still audit archived work.
+	if c.Query("deleted") == "true" {
+		var works []models.WorkItem
+		if err := db.Unscoped().
+			Where("work_items.user_id = ? AND work_items.contact_id = ? AND work_items.deleted_at IS NOT NULL", userID, contact.ID).
+			Order("work_items.date DESC, work_items.id DESC").
+			Find(&works).Error; err != nil {
+			apperrors.AbortWithError(c, apperrors.ErrDatabase("Failed to retrieve deleted works").WithError(err))
+			return
+		}
+		fillWorkAuthors(c, works)
+		c.JSON(http.StatusOK, gin.H{"works": works})
+		return
+	}
+
 	pagination := GetPaginationParams(c)
 	base := workSearchQuery(db.Model(&models.WorkItem{}).Where("work_items.user_id = ? AND work_items.contact_id = ?", userID, contact.ID), c.Query("search"), c.Query("fromDate"), c.Query("toDate"))
 	var total int64

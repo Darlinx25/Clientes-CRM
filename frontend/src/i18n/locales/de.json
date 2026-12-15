@@ -292,7 +292,12 @@
     "archivedBadge": "Archiviert",
     "archiveConfirmation": "Möchten Sie diesen Kontakt wirklich archivieren? Alle Erinnerungen werden gelöscht. Sie können den Kontakt später wiederherstellen, aber die Erinnerungen werden nicht wiederhergestellt.",
     "notesTab": "Notizen",
-    "worksTab": "Aufträge"
+    "worksTab": "Aufträge",
+    "confirmDeleteWork": "Möchten Sie diesen Auftrag wirklich löschen? Er wird archiviert.",
+    "viewDeletedWorks": "Gelöschte ansehen",
+    "deletedWorks": "Gelöschte Aufträge",
+    "noDeletedWorks": "Keine gelöschten Aufträge",
+    "deletedAt": "Gelöscht"
   },
   "noteDialog": {
     "title": "Notiz hinzufügen",

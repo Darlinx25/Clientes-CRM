@@ -18,10 +18,10 @@ import {
   exportContactNotesXLSX,
   Note
 } from './api/notes';
-import { getContactWorks, createWork, deleteWork, updateWork, exportContactWorksXLSX, WorkItem } from './api/works';
-import WorksTable from './components/WorksTable';
+import { getContactWorks, getDeletedContactWorks, createWork, deleteWork, updateWork, exportContactWorksXLSX, WorkItem } from './api/works';
+import ContactWorksList from './components/ContactWorksList';
 import AddWorkDialog from './components/AddWorkDialog';
-import EditWorkDialog from './components/EditWorkDialog';
+import DeletedWorksDialog from './components/DeletedWorksDialog';
 import NotesFilterBar from './components/NotesFilterBar';
 import { useDebouncedValue } from './hooks/useDebounce';
 import {
@@ -107,6 +107,9 @@ export default function ContactDetailPage() {
   const [worksVersion, setWorksVersion] = useState(0);
   const [workDialogOpen, setWorkDialogOpen] = useState(false);
   const [editingWork, setEditingWork] = useState<WorkItem | null>(null);
+  const [editWorkValues, setEditWorkValues] = useState<{ noteTitle?: string; noteContent?: string; noteDate?: string }>({});
+  const [deletedWorks, setDeletedWorks] = useState<WorkItem[]>([]);
+  const [deletedWorksOpen, setDeletedWorksOpen] = useState(false);
   const [exportingNotes, setExportingNotes] = useState(false);
   const [exportingWorks, setExportingWorks] = useState(false);
   
@@ -443,6 +446,60 @@ export default function ContactDetailPage() {
     }
   };
 
+  const handleStartEditWork = (work: WorkItem) => {
+    setEditingWork(work);
+    setEditWorkValues({
+      noteTitle: work.title || '',
+      noteContent: work.content || '',
+      noteDate: work.date ? new Date(work.date).toISOString().split('T')[0] : '',
+    });
+  };
+
+  const handleCancelEditWork = () => {
+    setEditingWork(null);
+    setEditWorkValues({});
+  };
+
+  const handleUpdateWork = async () => {
+    if (!editingWork || !editWorkValues.noteContent?.trim()) return;
+    try {
+      await updateWork(editingWork.ID, {
+        title: editWorkValues.noteTitle || '',
+        content: editWorkValues.noteContent,
+        date: editingWork.date,
+        contact_id: editingWork.contact_id,
+      });
+      setWorksVersion(v => v + 1);
+      handleCancelEditWork();
+    } catch (err) {
+      handleFetchError(err, 'updating work');
+    }
+  };
+
+  // Deleting a work archives it; the confirmation lives in EditTimelineItemDialog,
+  // the same place as for notes.
+  const handleDeleteWork = async () => {
+    if (!editingWork) return;
+    try {
+      await deleteWork(editingWork.ID);
+      setWorksVersion(v => v + 1);
+      handleCancelEditWork();
+    } catch (err) {
+      handleFetchError(err, 'deleting work');
+    }
+  };
+
+  const handleOpenDeletedWorks = async () => {
+    if (!id) return;
+    setDeletedWorksOpen(true);
+    try {
+      const data = await getDeletedContactWorks(id);
+      setDeletedWorks(data.works || []);
+    } catch (err) {
+      handleFetchError(err, 'loading deleted works');
+    }
+  };
+
   const handleUnarchiveContact = async () => {
     if (!contact || !id) return;
 
@@ -594,11 +651,18 @@ export default function ContactDetailPage() {
                 {works.length === 0 ? (
                   <Paper sx={{ p: 2, textAlign: 'center' }} variant="outlined"><Typography color="text.secondary">{worksHasFilters ? t('works.noResults', 'No hay trabajos que coincidan con los filtros') : t('works.empty', 'No hay trabajos registrados')}</Typography></Paper>
                 ) : (
-                  <WorksTable works={works} billingConfig={billingConfig} onBillingChanged={() => setWorksVersion(v => v + 1)}
-                    onEdit={(w) => setEditingWork(w)}
-                    onDelete={async (w) => { try { await deleteWork(w.ID); setWorksVersion(v => v + 1); } catch (err) { handleFetchError(err, 'deleting work'); } }} showClient={false} />
+                  <ContactWorksList works={works} billingConfig={billingConfig} onBillingChanged={() => setWorksVersion(v => v + 1)} onEdit={handleStartEditWork} />
                 )}
                 {worksTotalPages > 1 && <Box sx={{ display: 'flex', justifyContent: 'center', mt: 2 }}><Pagination count={worksTotalPages} page={worksPage} onChange={(_, v) => setWorksPage(v)} size="small" /></Box>}
+                <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 1 }}>
+                  <Button
+                    size="small"
+                    onClick={handleOpenDeletedWorks}
+                    sx={{ minWidth: 0, p: '4px 6px', color: 'text.disabled', textTransform: 'none', fontSize: '0.75rem', whiteSpace: 'nowrap' }}
+                  >
+                    {t('contactDetail.viewDeletedWorks')}
+                  </Button>
+                </Box>
               </Box>
             )}
           </CardContent>
@@ -617,12 +681,18 @@ export default function ContactDetailPage() {
         fixedContact={contact}
         onSave={async (data) => { await createWork(data); setWorkDialogOpen(false); setWorksVersion(v => v + 1); }}
       />
-      <EditWorkDialog
-        open={!!editingWork}
-        work={editingWork}
-        onClose={() => setEditingWork(null)}
-        onSave={async (data) => { if (editingWork) await updateWork(editingWork.ID, data); setEditingWork(null); setWorksVersion(v => v + 1); }}
-      />
+      {editingWork && (
+        <EditTimelineItemDialog
+          open={!!editingWork}
+          onClose={handleCancelEditWork}
+          onSave={handleUpdateWork}
+          onDelete={handleDeleteWork}
+          type="work"
+          values={editWorkValues}
+          onChange={setEditWorkValues}
+          allContacts={[]}
+        />
+      )}
 
       {editingNote && (
         <EditTimelineItemDialog
@@ -663,6 +733,11 @@ export default function ContactDetailPage() {
         open={deletedNotesDialogOpen}
         notes={deletedNotes}
         onClose={() => setDeletedNotesDialogOpen(false)}
+      />
+      <DeletedWorksDialog
+        open={deletedWorksOpen}
+        works={deletedWorks}
+        onClose={() => setDeletedWorksOpen(false)}
       />
     </Box>
   );

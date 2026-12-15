@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box, Typography, Button, Pagination, Paper } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
@@ -6,11 +6,12 @@ import DownloadIcon from '@mui/icons-material/Download';
 import NotesFilterBar from './components/NotesFilterBar';
 import WorksTable from './components/WorksTable';
 import AddWorkDialog from './components/AddWorkDialog';
-import EditWorkDialog from './components/EditWorkDialog';
 import { ListSkeleton } from './components/LoadingSkeletons';
 import { useDebouncedValue } from './hooks/useDebounce';
 import { useNoteBillingConfig } from './hooks/useNoteBillingConfig';
-import { createWork, deleteWork, exportWorksXLSX, getWorks, updateWork, WorkItem } from './api/works';
+import { createWork, exportWorksXLSX, getWorks, WorkItem } from './api/works';
+import { getTimelineSettings } from './api/timelineSettings';
+import { DEFAULT_TIMELINE_MONTHS, isoMonthsAgo, timelineFromDate } from './utils/timeline';
 import { handleError, handleFetchError } from './utils/errorHandler';
 
 const PER_PAGE = 15;
@@ -20,17 +21,29 @@ export default function WorksPage() {
   const { config: billingConfig } = useNoteBillingConfig();
   const [searchInput, setSearchInput] = useState('');
   const debouncedSearch = useDebouncedValue(searchInput, 400);
-  const [fromDate, setFromDate] = useState('');
+  const [fromDate, setFromDate] = useState(() => isoMonthsAgo(DEFAULT_TIMELINE_MONTHS));
   const [toDate, setToDate] = useState('');
+  const fromDateTouched = useRef(false);
   const [page, setPage] = useState(1);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [editing, setEditing] = useState<WorkItem | null>(null);
   const [exporting, setExporting] = useState(false);
   const [works, setWorks] = useState<WorkItem[]>([]);
   const [total, setTotal] = useState(0);
   const [limit, setLimit] = useState(PER_PAGE);
   const [loading, setLoading] = useState(true);
   const [version, setVersion] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    getTimelineSettings()
+      .then(settings => {
+        if (!cancelled && !fromDateTouched.current) setFromDate(timelineFromDate(settings.months));
+      })
+      .catch(() => {
+        // Keep the product default when the setting cannot be read.
+      });
+    return () => { cancelled = true; };
+  }, []);
 
   const params = useMemo(() => ({ page, limit: PER_PAGE, search: debouncedSearch || undefined, fromDate: fromDate || undefined, toDate: toDate || undefined }), [page, debouncedSearch, fromDate, toDate]);
 
@@ -80,20 +93,17 @@ export default function WorksPage() {
       </Box>
 
       <NotesFilterBar search={searchInput} onSearchChange={(v) => { setSearchInput(v); setPage(1); }} fromDate={fromDate} toDate={toDate}
-        onFromDateChange={(v) => { setFromDate(v); setPage(1); }} onToDateChange={(v) => { setToDate(v); setPage(1); }} />
+        onFromDateChange={(v) => { fromDateTouched.current = true; setFromDate(v); setPage(1); }} onToDateChange={(v) => { setToDate(v); setPage(1); }} />
 
       {loading && works.length === 0 ? <ListSkeleton count={8} /> : works.length === 0 ? (
         <Paper sx={{ p: 3, textAlign: 'center' }}><Typography color="text.secondary">{hasFilters ? t('works.noResults', 'No hay trabajos que coincidan con los filtros') : t('works.empty', 'No hay trabajos registrados')}</Typography></Paper>
       ) : (
-        <WorksTable works={works} billingConfig={billingConfig} onBillingChanged={() => setVersion(v => v + 1)}
-          onEdit={(w) => setEditing(w)}
-          onDelete={async (w) => { try { await deleteWork(w.ID); setVersion(v => v + 1); } catch (err) { handleFetchError(err, 'deleting work'); } }} />
+        <WorksTable works={works} billingConfig={billingConfig} onBillingChanged={() => setVersion(v => v + 1)} />
       )}
 
       {totalPages > 1 && <Box sx={{ display: 'flex', justifyContent: 'center', mt: 2 }}><Pagination count={totalPages} page={page} onChange={(_, v) => setPage(v)} /></Box>}
 
       <AddWorkDialog open={dialogOpen} onClose={() => setDialogOpen(false)} onSave={async (data) => { await createWork(data); setDialogOpen(false); setVersion(v => v + 1); }} />
-      <EditWorkDialog open={!!editing} work={editing} onClose={() => setEditing(null)} onSave={async (data) => { if (editing) await updateWork(editing.ID, data); setEditing(null); setVersion(v => v + 1); }} />
     </Box>
   );
 }
