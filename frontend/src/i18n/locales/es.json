@@ -381,7 +381,10 @@
     "detail": "Ver detalle",
     "hideDetail": "Ocultar detalle",
     "noTitle": "(Sin título)",
-    "date": "Fecha"
+    "date": "Fecha",
+    "exportExcel": "Exportar Excel",
+    "exporting": "Exportando...",
+    "exportError": "Error al exportar notas"
   },
   "reminders": {
     "title": "Recordatorios",

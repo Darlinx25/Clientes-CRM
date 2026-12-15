@@ -38,6 +38,8 @@ import NotesTable from './components/NotesTable';
 import { getTimelineSettings } from './api/timelineSettings';
 import { DEFAULT_TIMELINE_MONTHS, isoMonthsAgo, timelineFromDate } from './utils/timeline';
 import NoteBillingChip from './components/NoteBillingChip';
+import { exportNotesXLSX } from './api/notes';
+import DownloadIcon from '@mui/icons-material/Download';
 import { useNoteBillingConfig } from './hooks/useNoteBillingConfig';
 
 const NOTES_PER_PAGE = 15;
@@ -66,11 +68,27 @@ const TimelinePage: React.FC = () => {
   const [settingsLoading, setSettingsLoading] = useState(true);
   const fromDateTouched = useRef(false);
   const [viewMode, setViewMode] = useState<ViewMode>(readViewMode);
+  const [exporting, setExporting] = useState(false);
 
   const handleViewModeChange = (_: unknown, next: ViewMode | null) => {
     if (!next) return;
     setViewMode(next);
     try { localStorage.setItem(VIEW_MODE_KEY, next); } catch {}
+  };
+
+  const handleExport = async () => {
+    setExporting(true);
+    try {
+      await exportNotesXLSX({
+        search: debouncedSearch || undefined,
+        fromDate: fromDate || undefined,
+        toDate: toDate || undefined,
+      });
+    } catch (err) {
+      handleError(err, { operation: 'exporting notes' });
+    } finally {
+      setExporting(false);
+    }
   };
 
   useEffect(() => {
@@ -181,6 +199,9 @@ const TimelinePage: React.FC = () => {
               {t('timelinePage.table')}
             </ToggleButton>
           </ToggleButtonGroup>
+          <Button variant="outlined" startIcon={<DownloadIcon />} onClick={handleExport} disabled={exporting || isInitialLoading}>
+            {exporting ? t('timelinePage.exporting', 'Exportando...') : t('timelinePage.exportExcel', 'Exportar Excel')}
+          </Button>
           <Button variant="outlined" startIcon={<AddIcon />} onClick={handleAddNote}>
             {t('timelinePage.addNote')}
           </Button>

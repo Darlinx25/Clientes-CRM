@@ -906,6 +906,9 @@
     "hideDetail": "Nascondi dettagli",
     "noTitle": "(Senza titolo)",
     "date": "Data",
-    "client": "Cliente"
+    "client": "Cliente",
+    "exportExcel": "Esporta in Excel",
+    "exporting": "Esportazione...",
+    "exportError": "Impossibile esportare le note"
   }
 }

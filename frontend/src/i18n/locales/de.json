@@ -906,6 +906,9 @@
     "hideDetail": "Details ausblenden",
     "noTitle": "(Ohne Titel)",
     "date": "Datum",
-    "client": "Kunde"
+    "client": "Kunde",
+    "exportExcel": "Nach Excel exportieren",
+    "exporting": "Exportiere...",
+    "exportError": "Fehler beim Exportieren der Notizen"
   }
 }

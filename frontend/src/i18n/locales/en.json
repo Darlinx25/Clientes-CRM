@@ -989,6 +989,9 @@
     "hideDetail": "Hide details",
     "noTitle": "(No title)",
     "date": "Date",
-    "client": "Client"
+    "client": "Client",
+    "exportExcel": "Export to Excel",
+    "exporting": "Exporting...",
+    "exportError": "Failed to export notes"
   }
 }

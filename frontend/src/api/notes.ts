@@ -232,3 +232,33 @@ export async function deleteNote(
     throw await parseErrorResponse(response);
   }
 }
+
+export async function exportNotesXLSX(params?: {
+  search?: string;
+  fromDate?: string;
+  toDate?: string;
+}): Promise<void> {
+  const url = new URL(`${API_BASE_URL}/notes/export`, window.location.origin);
+  if (params?.search) url.searchParams.set('search', params.search);
+  if (params?.fromDate) url.searchParams.set('fromDate', params.fromDate);
+  if (params?.toDate) url.searchParams.set('toDate', params.toDate);
+
+  const response = await apiFetch(url.toString(), {
+    method: 'GET',
+    headers: getAuthHeaders(),
+  });
+  if (!response.ok) throw await parseErrorResponse(response);
+
+  const blob = await response.blob();
+  const disposition = response.headers.get('Content-Disposition') || '';
+  const match = disposition.match(/filename="([^"]+)"/);
+  const filename = match?.[1] || `notas-${new Date().toISOString().slice(0, 10)}.xlsx`;
+  const href = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = href;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(href);
+}

@@ -1,7 +1,9 @@
 package controllers
 
 import (
+	"bytes"
 	"errors"
+	"fmt"
 	apperrors "meerkat/errors"
 	"meerkat/logger"
 	"meerkat/middleware"
@@ -12,6 +14,7 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/xuri/excelize/v2"
 	"gorm.io/gorm"
 )
 
@@ -357,6 +360,115 @@ func GetAllNotes(c *gin.Context) {
 		"page":  pagination.Page,
 		"limit": pagination.Limit,
 	})
+}
+
+// ExportNotesXLSX exports filtered notes as a compact Excel list. It uses the
+// same filters as GetAllNotes but returns all matching rows (no pagination).
+func ExportNotesXLSX(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+	userID, ok := currentUserID(c)
+	if !ok {
+		return
+	}
+
+	search := strings.ToLower(strings.TrimSpace(c.Query("search")))
+	fromDateStr := c.Query("fromDate")
+	toDateStr := c.Query("toDate")
+
+	baseQuery := db.Model(&models.Note{}).Where("notes.user_id = ?", userID)
+	if fromDateStr != "" {
+		if fromDate, err := time.Parse("2006-01-02", fromDateStr); err == nil {
+			baseQuery = baseQuery.Where("notes.date >= ?", fromDate)
+		}
+	}
+	if toDateStr != "" {
+		if toDate, err := time.Parse("2006-01-02", toDateStr); err == nil {
+			toDate = toDate.AddDate(0, 0, 1)
+			baseQuery = baseQuery.Where("notes.date < ?", toDate)
+		}
+	}
+	if search != "" {
+		like := "%" + foldTerm(search) + "%"
+		baseQuery = baseQuery.
+			Joins("LEFT JOIN contacts ON contacts.id = notes.contact_id").
+			Where("("+accentFoldExpr("notes.title")+" LIKE ? OR "+accentFoldExpr("notes.content")+" LIKE ? OR "+accentFoldExpr("contacts.firstname")+" LIKE ? OR "+accentFoldExpr("contacts.lastname")+" LIKE ? OR "+accentFoldExpr("(contacts.firstname || ' ' || contacts.lastname)")+" LIKE ? OR "+accentFoldExpr("(contacts.lastname || ' ' || contacts.firstname)")+" LIKE ?)", like, like, like, like, like, like)
+	}
+
+	var notes []models.Note
+	if err := baseQuery.Session(&gorm.Session{}).
+		Preload("Contact", func(db *gorm.DB) *gorm.DB { return db.Where("user_id = ?", userID) }).
+		Order("notes.date DESC, notes.id DESC").
+		Find(&notes).Error; err != nil {
+		apperrors.AbortWithError(c, apperrors.ErrDatabase("Failed to retrieve notes").WithError(err))
+		return
+	}
+
+	cfg, err := services.GetNoteBillingConfig(db)
+	if err != nil {
+		apperrors.AbortWithError(c, apperrors.ErrDatabase("Failed to load note billing settings").WithError(err))
+		return
+	}
+	statusLabel := func(status string) string {
+		switch status {
+		case "not_invoiced":
+			return cfg.NotInvoiced.Label
+		case "invoiced":
+			return cfg.Invoiced.Label
+		default:
+			return cfg.Pending.Label
+		}
+	}
+
+	f := excelize.NewFile()
+	sheet := "Notas"
+	f.SetSheetName("Sheet1", sheet)
+	headers := []string{"Fecha", "Cliente", "Título", "Descripción", "Estado de facturación"}
+	for i, h := range headers {
+		cell, _ := excelize.CoordinatesToCellName(i+1, 1)
+		f.SetCellValue(sheet, cell, h)
+	}
+	headerStyle, _ := f.NewStyle(&excelize.Style{Font: &excelize.Font{Bold: true}})
+	f.SetCellStyle(sheet, "A1", "E1", headerStyle)
+	f.SetColWidth(sheet, "A", "A", 14)
+	f.SetColWidth(sheet, "B", "B", 28)
+	f.SetColWidth(sheet, "C", "C", 36)
+	f.SetColWidth(sheet, "D", "D", 60)
+	f.SetColWidth(sheet, "E", "E", 22)
+	wrapStyle, _ := f.NewStyle(&excelize.Style{Alignment: &excelize.Alignment{WrapText: true, Vertical: "top"}})
+
+	for i, note := range notes {
+		row := i + 2
+		client := ""
+		if note.Contact.ID != 0 {
+			client = strings.TrimSpace(note.Contact.Firstname + " " + note.Contact.Lastname)
+		}
+		values := []interface{}{
+			note.Date.Format("2006-01-02"),
+			client,
+			note.Title,
+			note.Content,
+			statusLabel(note.BillingStatus),
+		}
+		for col, v := range values {
+			cell, _ := excelize.CoordinatesToCellName(col+1, row)
+			f.SetCellValue(sheet, cell, v)
+		}
+		f.SetCellStyle(sheet, fmt.Sprintf("A%d", row), fmt.Sprintf("E%d", row), wrapStyle)
+	}
+	f.SetPanes(sheet, &excelize.Panes{Freeze: true, YSplit: 1, TopLeftCell: "A2", ActivePane: "bottomLeft"})
+
+	var buf bytes.Buffer
+	if err := f.Write(&buf); err != nil {
+		_ = f.Close()
+		apperrors.AbortWithError(c, apperrors.ErrInternal("Failed to generate notes export").WithError(err))
+		return
+	}
+	_ = f.Close()
+
+	filename := fmt.Sprintf("notas-%s.xlsx", time.Now().Format("2006-01-02"))
+	c.Header("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+	c.Header("Content-Disposition", fmt.Sprintf("attachment; filename=\"%s\"", filename))
+	c.Data(http.StatusOK, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", buf.Bytes())
 }
 
 func UpdateNote(c *gin.Context) {

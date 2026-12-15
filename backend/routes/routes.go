@@ -131,6 +131,7 @@ func RegisterRoutes(router *gin.Engine, cfg *config.Config, db *gorm.DB, oidcPro
 			protected.POST("/contacts/:id/notes", middleware.ValidateJSONMiddleware(&models.NoteInput{}), controllers.CreateNote)
 			protected.GET("/notes/:id", controllers.GetNote)
 			protected.GET("/notes", controllers.GetAllNotes)
+			protected.GET("/notes/export", controllers.ExportNotesXLSX)
 			protected.POST("/notes", middleware.ValidateJSONMiddleware(&models.NoteInput{}), controllers.CreateUnassignedNote)
 			protected.PUT("/notes/:id", middleware.ValidateJSONMiddleware(&models.NoteInput{}), controllers.UpdateNote)
 			protected.PATCH("/notes/:id/billing-status", middleware.ValidateJSONMiddleware(&models.NoteBillingStatusInput{}), controllers.UpdateNoteBillingStatus)

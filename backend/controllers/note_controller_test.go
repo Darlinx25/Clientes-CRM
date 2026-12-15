@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"github.com/xuri/excelize/v2"
 	"meerkat/middleware"
 	"meerkat/models"
 	"meerkat/services"
@@ -561,6 +562,47 @@ func TestAdminCanGrantNoteBillingPermission(t *testing.T) {
 	var stored models.User
 	db.First(&stored, other.ID)
 	assert.True(t, stored.CanManageNoteBilling)
+}
+
+func TestExportNotesXLSX(t *testing.T) {
+	db, router := setupRouter()
+	require.NoError(t, db.AutoMigrate(&models.AppSetting{}))
+	var user models.User
+	db.First(&user)
+
+	contact := models.Contact{UserID: user.ID, Firstname: "Ana", Lastname: "Perez"}
+	require.NoError(t, db.Create(&contact).Error)
+	note := models.Note{UserID: user.ID, ContactID: &contact.ID, Title: "Reunion", Content: "Detalle", Date: time.Now(), BillingStatus: "invoiced"}
+	require.NoError(t, db.Create(&note).Error)
+	other := models.Note{UserID: user.ID + 999, Title: "Otro", Content: "No", Date: time.Now()}
+	require.NoError(t, db.Create(&other).Error)
+
+	router.GET("/notes/export", ExportNotesXLSX)
+	req, _ := http.NewRequest("GET", "/notes/export?search=Ana", nil)
+	w := httptest.NewRecorder()
+	router.ServeHTTP(w, req)
+
+	assert.Equal(t, http.StatusOK, w.Code)
+	assert.Equal(t, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", w.Header().Get("Content-Type"))
+	assert.Contains(t, w.Header().Get("Content-Disposition"), "notas-")
+	assert.Contains(t, w.Header().Get("Content-Disposition"), ".xlsx")
+	body := w.Body.Bytes()
+	assert.Greater(t, len(body), 100)
+	assert.Equal(t, []byte("PK"), body[:2])
+
+	f, err := excelize.OpenReader(bytes.NewReader(body))
+	require.NoError(t, err)
+	defer f.Close()
+	rows, err := f.GetRows("Notas")
+	require.NoError(t, err)
+	require.GreaterOrEqual(t, len(rows), 2)
+	assert.Equal(t, []string{"Fecha", "Cliente", "Título", "Descripción", "Estado de facturación"}, rows[0])
+	assert.Equal(t, "Ana Perez", rows[1][1])
+	assert.Equal(t, "Reunion", rows[1][2])
+	assert.Equal(t, "Detalle", rows[1][3])
+	assert.Equal(t, "Facturado", rows[1][4])
+	flat := fmt.Sprint(rows)
+	assert.NotContains(t, flat, "Otro")
 }
 
 func TestNoteBillingConfigEndpoints(t *testing.T) {
