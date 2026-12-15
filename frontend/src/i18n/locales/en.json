@@ -485,7 +485,6 @@
       }
     }
   },
-
   "settings": {
     "title": "Settings",
     "language": {
@@ -981,5 +980,15 @@
   },
   "client": {
     "documento": "Document"
+  },
+  "timelinePage": {
+    "view": "View",
+    "timeline": "Timeline",
+    "table": "Table",
+    "detail": "View details",
+    "hideDetail": "Hide details",
+    "noTitle": "(No title)",
+    "date": "Date",
+    "client": "Client"
   }
 }

@@ -897,5 +897,15 @@
   },
   "client": {
     "documento": "Dokument"
+  },
+  "timelinePage": {
+    "view": "Ansicht",
+    "timeline": "Zeitstrahl",
+    "table": "Tabelle",
+    "detail": "Details anzeigen",
+    "hideDetail": "Details ausblenden",
+    "noTitle": "(Ohne Titel)",
+    "date": "Datum",
+    "client": "Kunde"
   }
 }

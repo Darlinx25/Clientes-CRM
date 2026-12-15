@@ -374,7 +374,14 @@
     "fromDate": "Desde",
     "toDate": "Hasta",
     "clearDates": "Limpiar fechas",
-    "client": "Cliente"
+    "client": "Cliente",
+    "view": "Vista",
+    "timeline": "Línea de tiempo",
+    "table": "Tabla",
+    "detail": "Ver detalle",
+    "hideDetail": "Ocultar detalle",
+    "noTitle": "(Sin título)",
+    "date": "Fecha"
   },
   "reminders": {
     "title": "Recordatorios",
@@ -518,7 +525,6 @@
       }
     }
   },
-
   "settings": {
     "title": "Configuración",
     "language": {

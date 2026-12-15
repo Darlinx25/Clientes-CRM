@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Box, Chip, Menu, MenuItem } from '@mui/material';
+import { Box, Button, Chip, MenuItem, Popover, Stack } from '@mui/material';
 import type { Note } from '../api/notes';
 import {
   NoteBillingConfig,
@@ -15,21 +15,25 @@ interface NoteBillingChipProps {
   note: Note;
   config: NoteBillingConfig;
   onChanged: (note: Note) => void;
+  align?: 'left' | 'right';
 }
 
-// Right-aligned label below the note date. Only users with the billing
-// permission (or admins) can open the menu to change it.
-export default function NoteBillingChip({ note, config, onChanged }: NoteBillingChipProps) {
+// Compact billing label. Editing uses a small anchored popover: picking an
+// option only selects it, and the change is saved with "Guardar" to avoid
+// accidental one-click changes.
+export default function NoteBillingChip({ note, config, onChanged, align = 'right' }: NoteBillingChipProps) {
   const { t } = useTranslation();
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+  const [pending, setPending] = useState<NoteBillingStatus>('pending');
   const [saving, setSaving] = useState(false);
   const status = (note.billing_status || 'pending') as NoteBillingStatus;
   const option = config[status] || config.pending;
   const canEdit = isAdmin() || (decodeToken()?.can_manage_note_billing ?? false);
+  const justifyContent = align === 'right' ? 'flex-end' : 'flex-start';
 
   if (!canEdit) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+      <Box sx={{ display: 'flex', justifyContent }}>
         <Chip
           size="small"
           label={option.label}
@@ -39,35 +43,75 @@ export default function NoteBillingChip({ note, config, onChanged }: NoteBilling
     );
   }
 
-  const handleSelect = async (next: NoteBillingStatus) => {
-    setAnchorEl(null);
-    if (next === status || saving) return;
+  const open = (e: MouseEvent<HTMLElement>) => {
+    setPending(status);
+    setAnchorEl(e.currentTarget);
+  };
+
+  const close = () => {
+    if (!saving) setAnchorEl(null);
+  };
+
+  const handleSave = async () => {
+    if (pending === status || saving) {
+      setAnchorEl(null);
+      return;
+    }
     setSaving(true);
     try {
-      await updateNoteBillingStatus(note.ID, next);
-      onChanged({ ...note, billing_status: next });
+      await updateNoteBillingStatus(note.ID, pending);
+      onChanged({ ...note, billing_status: pending });
+      setAnchorEl(null);
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+    <Box sx={{ display: 'flex', justifyContent }}>
       <Chip
         size="small"
         label={option.label}
-        onClick={(e) => setAnchorEl(e.currentTarget)}
+        onClick={open}
         disabled={saving}
         title={t('noteBilling.change')}
         sx={{ bgcolor: option.color, color: '#000', fontSize: '0.72rem', height: 20, cursor: 'pointer' }}
       />
-      <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={() => setAnchorEl(null)}>
-        {STATUSES.map((value) => (
-          <MenuItem key={value} selected={value === status} onClick={() => handleSelect(value)}>
-            {config[value].label}
-          </MenuItem>
-        ))}
-      </Menu>
+      <Popover
+        open={Boolean(anchorEl)}
+        anchorEl={anchorEl}
+        onClose={close}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+      >
+        <Box sx={{ p: 1, minWidth: 220 }}>
+          {STATUSES.map((value) => (
+            <MenuItem
+              key={value}
+              selected={value === pending}
+              onClick={() => setPending(value)}
+              dense
+            >
+              <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: config[value].color, mr: 1, flexShrink: 0 }} />
+              {config[value].label}
+            </MenuItem>
+          ))}
+          <Stack direction="row" spacing={1} justifyContent="flex-end" sx={{ mt: 1, px: 0.5 }}>
+            <Button size="small" onClick={close} disabled={saving} sx={{ textTransform: 'none' }}>
+              {t('common.cancel', 'Cancelar')}
+            </Button>
+            <Button
+              size="small"
+              variant="contained"
+              onClick={handleSave}
+              disabled={saving || pending === status}
+              sx={{ textTransform: 'none' }}
+            >
+              {t('common.save', 'Guardar')}
+            </Button>
+          </Stack>
+        </Box>
+      </Popover>
     </Box>
   );
 }

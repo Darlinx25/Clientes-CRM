@@ -897,5 +897,15 @@
   },
   "client": {
     "documento": "Document"
+  },
+  "timelinePage": {
+    "view": "Vue",
+    "timeline": "Chronologie",
+    "table": "Tableau",
+    "detail": "Voir le détail",
+    "hideDetail": "Masquer le détail",
+    "noTitle": "(Sans titre)",
+    "date": "Date",
+    "client": "Client"
   }
 }

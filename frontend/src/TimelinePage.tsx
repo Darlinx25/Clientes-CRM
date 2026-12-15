@@ -9,7 +9,11 @@ import {
   Pagination,
   Link,
   Avatar,
+  ToggleButton,
+  ToggleButtonGroup,
 } from '@mui/material';
+import ViewTimelineIcon from '@mui/icons-material/ViewTimeline';
+import TableRowsIcon from '@mui/icons-material/TableRows';
 import {
   Timeline,
   TimelineItem,
@@ -30,12 +34,24 @@ import { handleError } from './utils/errorHandler';
 import { getInitials, avatarColorFor } from './utils/avatar';
 import { useDateFormat } from './DateFormatProvider';
 import NotesFilterBar from './components/NotesFilterBar';
+import NotesTable from './components/NotesTable';
 import { getTimelineSettings } from './api/timelineSettings';
 import { DEFAULT_TIMELINE_MONTHS, isoMonthsAgo, timelineFromDate } from './utils/timeline';
 import NoteBillingChip from './components/NoteBillingChip';
 import { useNoteBillingConfig } from './hooks/useNoteBillingConfig';
 
 const NOTES_PER_PAGE = 15;
+const VIEW_MODE_KEY = 'meerkat.timeline.viewMode';
+type ViewMode = 'timeline' | 'table';
+
+const readViewMode = (): ViewMode => {
+  try {
+    const v = localStorage.getItem(VIEW_MODE_KEY);
+    return v === 'table' ? 'table' : 'timeline';
+  } catch {
+    return 'timeline';
+  }
+};
 
 const TimelinePage: React.FC = () => {
   const { t } = useTranslation();
@@ -49,6 +65,13 @@ const TimelinePage: React.FC = () => {
   const [toDate, setToDate] = useState('');
   const [settingsLoading, setSettingsLoading] = useState(true);
   const fromDateTouched = useRef(false);
+  const [viewMode, setViewMode] = useState<ViewMode>(readViewMode);
+
+  const handleViewModeChange = (_: unknown, next: ViewMode | null) => {
+    if (!next) return;
+    setViewMode(next);
+    try { localStorage.setItem(VIEW_MODE_KEY, next); } catch {}
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -137,13 +160,31 @@ const TimelinePage: React.FC = () => {
 
   return (
     <Box sx={{ maxWidth: 1200, mx: 'auto', mt: 2, p: 2 }}>
-      <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+      <Box display="flex" justifyContent="space-between" alignItems="center" mb={2} gap={1} flexWrap="wrap">
         <Box display="flex" alignItems="center" gap={1}>
           <Typography variant="h5">{t('timelinePage.title')}</Typography>
         </Box>
-        <Button variant="outlined" startIcon={<AddIcon />} onClick={handleAddNote}>
-          {t('timelinePage.addNote')}
-        </Button>
+        <Box display="flex" alignItems="center" gap={1}>
+          <ToggleButtonGroup
+            size="small"
+            exclusive
+            value={viewMode}
+            onChange={handleViewModeChange}
+            aria-label={t('timelinePage.view')}
+          >
+            <ToggleButton value="timeline" aria-label={t('timelinePage.timeline')}>
+              <ViewTimelineIcon fontSize="small" sx={{ mr: 0.5 }} />
+              {t('timelinePage.timeline')}
+            </ToggleButton>
+            <ToggleButton value="table" aria-label={t('timelinePage.table')}>
+              <TableRowsIcon fontSize="small" sx={{ mr: 0.5 }} />
+              {t('timelinePage.table')}
+            </ToggleButton>
+          </ToggleButtonGroup>
+          <Button variant="outlined" startIcon={<AddIcon />} onClick={handleAddNote}>
+            {t('timelinePage.addNote')}
+          </Button>
+        </Box>
       </Box>
 
       <NotesFilterBar
@@ -163,6 +204,8 @@ const TimelinePage: React.FC = () => {
             {hasFilters ? t('timelinePage.noResults') : t('timelinePage.noNotes')}
           </Typography>
         </Paper>
+      ) : viewMode === 'table' ? (
+        <NotesTable notes={notes} billingConfig={billingConfig} onBillingChanged={refetch} />
       ) : (
         <Timeline
           position="right"
