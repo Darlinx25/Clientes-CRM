@@ -27,6 +27,8 @@ Activities appear on each linked contact's detail page in the **Timeline** tab, 
 
 The global **Activities** page lists every activity across all contacts and offers searching and a date range filter.
 
+The global **Timeline** page lists notes from the last 2 months by default. An admin can change that initial range in Settings (0-60 months; 0 shows all notes), and each user can still adjust the date filter manually.
+
 
 ## Notes
 

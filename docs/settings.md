@@ -29,3 +29,7 @@ Define custom fields that appear on all your contacts for tracking information t
 
 Admins can change the text and color of the three labels shown on notes in the global and contact timelines. New notes and notes created before this feature default to "Pendiente de facturar". In the user management section, admins can also grant non-admin users permission to change a note's billing label; admins always have that permission.
 
+## Timeline default range (admin)
+
+The global timeline initially shows notes from the last 2 months. An admin can change that default in Settings to any value from 0 to 60 months; `0` means no date filter (show all notes). This is only the initial value: each user can still change the date range manually while viewing the timeline.
+

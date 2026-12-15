@@ -213,6 +213,8 @@ func RegisterRoutes(router *gin.Engine, cfg *config.Config, db *gorm.DB, oidcPro
 			admin.GET("/auto-backup", controllers.GetAutoBackupSchedule)
 			admin.PUT("/auto-backup", middleware.ValidateJSONMiddleware(&models.AutoBackupInput{}), controllers.UpdateAutoBackupSchedule)
 			admin.PUT("/note-billing-config", middleware.ValidateJSONMiddleware(&services.NoteBillingConfig{}), controllers.UpdateNoteBillingConfig)
+			admin.GET("/timeline-settings", controllers.GetTimelineSettings)
+			admin.PUT("/timeline-settings", middleware.ValidateJSONMiddleware(&models.TimelineSettings{}), controllers.UpdateTimelineSettings)
 		}
 
 		adminPanel := v1.Group("/admin/panel")

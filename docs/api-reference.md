@@ -128,6 +128,8 @@ Every request and response carries an `X-Request-ID` header created by the middl
 | `DELETE` | `/notes/:id` | Delete a note |
 | `GET` | `/note-billing-config` | Get the three billing labels/colors (authenticated) |
 | `PUT` | `/admin/note-billing-config` | Update billing labels/colors (admin) |
+| `GET` | `/admin/timeline-settings` | Get default timeline range in months (admin) |
+| `PUT` | `/admin/timeline-settings` | Update default timeline range (admin) |
 
 ### Activities
 

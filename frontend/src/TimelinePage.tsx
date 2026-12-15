@@ -1,4 +1,4 @@
-import { useState, useMemo, ChangeEvent, MouseEvent } from 'react';
+import { useState, useMemo, useRef, useEffect, ChangeEvent, MouseEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -30,19 +30,12 @@ import { handleError } from './utils/errorHandler';
 import { getInitials, avatarColorFor } from './utils/avatar';
 import { useDateFormat } from './DateFormatProvider';
 import NotesFilterBar from './components/NotesFilterBar';
+import { getTimelineSettings } from './api/timelineSettings';
+import { DEFAULT_TIMELINE_MONTHS, isoMonthsAgo, timelineFromDate } from './utils/timeline';
 import NoteBillingChip from './components/NoteBillingChip';
 import { useNoteBillingConfig } from './hooks/useNoteBillingConfig';
 
 const NOTES_PER_PAGE = 15;
-
-// ISO date (YYYY-MM-DD) a whole number of months back from today, local time.
-function isoMonthsAgo(months: number): string {
-  const d = new Date();
-  d.setMonth(d.getMonth() - months);
-  const mm = `${d.getMonth() + 1}`.padStart(2, '0');
-  const dd = `${d.getDate()}`.padStart(2, '0');
-  return `${d.getFullYear()}-${mm}-${dd}`;
-}
 
 const TimelinePage: React.FC = () => {
   const { t } = useTranslation();
@@ -52,8 +45,26 @@ const TimelinePage: React.FC = () => {
   const [searchInput, setSearchInput] = useState('');
   const debouncedSearch = useDebouncedValue(searchInput, 400);
   const [page, setPage] = useState(1);
-  const [fromDate, setFromDate] = useState(() => isoMonthsAgo(2));
+  const [fromDate, setFromDate] = useState(() => isoMonthsAgo(DEFAULT_TIMELINE_MONTHS));
   const [toDate, setToDate] = useState('');
+  const [settingsLoading, setSettingsLoading] = useState(true);
+  const fromDateTouched = useRef(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    getTimelineSettings()
+      .then(settings => {
+        if (cancelled || fromDateTouched.current) return;
+        setFromDate(timelineFromDate(settings.months));
+      })
+      .catch(() => {
+        // Keep the product default when the setting cannot be read.
+      })
+      .finally(() => {
+        if (!cancelled) setSettingsLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, []);
 
   const notesParams = useMemo(
     () => ({
@@ -82,6 +93,7 @@ const TimelinePage: React.FC = () => {
   };
 
   const handleFromDateChange = (value: string) => {
+    fromDateTouched.current = true;
     setFromDate(value);
     setPage(1);
   };
@@ -120,7 +132,7 @@ const TimelinePage: React.FC = () => {
     return `${c.firstname} ${c.lastname || ''}`.trim();
   };
 
-  const isInitialLoading = loading && notes.length === 0;
+  const isInitialLoading = (settingsLoading || loading) && notes.length === 0;
   const hasFilters = searchInput.trim().length > 0 || fromDate || toDate;
 
   return (

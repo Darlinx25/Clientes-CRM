@@ -821,6 +821,18 @@
       "confirm": "Widerrufen"
     }
   },
+  "timelineSettings": {
+    "title": "Zeitstrahl",
+    "description": "Standard-Zeitraum für die globale Timeline. Benutzer können ihn pro Besuch manuell ändern.",
+    "label": "Monate zurück",
+    "help": "0 = kein Datumsfilter (alle Notizen anzeigen).",
+    "invalid": "Die Monate müssen zwischen 0 und 60 liegen.",
+    "save": "Bereich speichern",
+    "saving": "Speichern...",
+    "saved": "Bereich aktualisiert",
+    "loadError": "Zeitraum konnte nicht geladen werden",
+    "saveError": "Zeitraum konnte nicht gespeichert werden"
+  },
   "noteBilling": {
     "title": "Abrechnungs-Labels",
     "description": "Text und Farbe der drei in Noten angezeigten Labels anpassen.",

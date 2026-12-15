@@ -35,6 +35,7 @@ import { normalizeTime24 } from './utils';
 import { ThemePreference, useThemePreference } from './AppThemeProvider';
 import UserManagementSection from './components/UserManagementSection';
 import NoteBillingConfigSection from './components/NoteBillingConfigSection';
+import TimelineSettingsSection from './components/TimelineSettingsSection';
 
 export default function SettingsPage() {
   const { t } = useTranslation();
@@ -358,6 +359,7 @@ export default function SettingsPage() {
       )}
 
       {isAdmin() && <NoteBillingConfigSection />}
+      {isAdmin() && <TimelineSettingsSection />}
       {isAdmin() && <UserManagementSection />}
     </Box>
   );

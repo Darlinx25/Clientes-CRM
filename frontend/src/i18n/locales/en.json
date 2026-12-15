@@ -905,6 +905,18 @@
       "confirm": "Revoke"
     }
   },
+  "timelineSettings": {
+    "title": "Timeline",
+    "description": "Default date range for the global timeline. Users can still change it manually on each visit.",
+    "label": "Months back",
+    "help": "0 = no date filter (show all notes).",
+    "invalid": "Months must be between 0 and 60.",
+    "save": "Save range",
+    "saving": "Saving...",
+    "saved": "Range updated",
+    "loadError": "Failed to load timeline range",
+    "saveError": "Failed to save timeline range"
+  },
   "noteBilling": {
     "title": "Billing labels",
     "description": "Customize the text and color of the three labels shown on notes.",

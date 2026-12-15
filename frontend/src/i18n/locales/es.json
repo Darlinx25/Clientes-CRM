@@ -958,6 +958,18 @@
       "confirm": "Revocar"
     }
   },
+  "timelineSettings": {
+    "title": "Línea de tiempo",
+    "description": "Rango de fechas por defecto para la timeline global. El usuario puede cambiarlo manualmente en cada visita.",
+    "label": "Meses hacia atrás",
+    "help": "0 = sin filtro de fecha (mostrar todas las notas).",
+    "invalid": "Los meses deben estar entre 0 y 60.",
+    "save": "Guardar rango",
+    "saving": "Guardando...",
+    "saved": "Rango actualizado",
+    "loadError": "Error al cargar el rango de la timeline",
+    "saveError": "Error al guardar el rango de la timeline"
+  },
   "noteBilling": {
     "title": "Etiquetas de facturación",
     "description": "Personalizá el texto y el color de las tres etiquetas que se muestran en las notas.",

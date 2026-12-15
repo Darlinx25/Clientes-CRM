@@ -124,3 +124,43 @@ func UpdateNoteBillingConfig(c *gin.Context) {
 	}
 	c.JSON(http.StatusOK, saved)
 }
+
+// GetTimelineSettings returns the default date range used by the global timeline.
+//
+//	GET /api/v1/admin/timeline-settings (admin only)
+func GetTimelineSettings(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+	settings, err := services.GetTimelineSettings(db)
+	if err != nil {
+		apperrors.AbortWithError(c, apperrors.ErrDatabase("Failed to load timeline settings").WithError(err))
+		return
+	}
+	c.JSON(http.StatusOK, settings)
+}
+
+// UpdateTimelineSettings validates and persists the global timeline default.
+//
+//	PUT /api/v1/admin/timeline-settings (admin only)
+func UpdateTimelineSettings(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+	input, gvErr := middleware.GetValidated[models.TimelineSettings](c)
+	if gvErr != nil {
+		apperrors.AbortWithError(c, gvErr)
+		return
+	}
+	if err := services.SaveTimelineSettings(db, *input); err != nil {
+		var verr *services.ConfigValidationError
+		if errors.As(err, &verr) {
+			apperrors.AbortWithError(c, apperrors.ErrInvalidInput(verr.Field, verr.Err.Error()))
+			return
+		}
+		apperrors.AbortWithError(c, apperrors.ErrDatabase("Failed to save timeline settings").WithError(err))
+		return
+	}
+	saved, err := services.GetTimelineSettings(db)
+	if err != nil {
+		apperrors.AbortWithError(c, apperrors.ErrDatabase("Failed to reload timeline settings").WithError(err))
+		return
+	}
+	c.JSON(http.StatusOK, saved)
+}

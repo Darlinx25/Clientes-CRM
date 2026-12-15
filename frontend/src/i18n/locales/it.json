@@ -821,6 +821,18 @@
       "confirm": "Revoca"
     }
   },
+  "timelineSettings": {
+    "title": "Timeline",
+    "description": "Intervallo di date predefinito per la timeline globale. L’utente può modificarlo manualmente a ogni visita.",
+    "label": "Mesi indietro",
+    "help": "0 = nessun filtro data (mostra tutte le note).",
+    "invalid": "I mesi devono essere tra 0 e 60.",
+    "save": "Salva intervallo",
+    "saving": "Salvataggio...",
+    "saved": "Intervallo aggiornato",
+    "loadError": "Caricamento intervallo non riuscito",
+    "saveError": "Salvataggio intervallo non riuscito"
+  },
   "noteBilling": {
     "title": "Etichette di fatturazione",
     "description": "Personalizza il testo e il colore delle tre etichette mostrate nelle note.",

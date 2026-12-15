@@ -108,6 +108,12 @@ type NoteBillingStatusInput struct {
 	Status string `json:"status" validate:"required,oneof=pending not_invoiced invoiced"`
 }
 
+// TimelineSettings is the admin-configurable default date range for the global
+// timeline. Months is relative to today; 0 means no date filter.
+type TimelineSettings struct {
+	Months int `json:"months" validate:"min=0,max=60"`
+}
+
 // ContactInput represents the DTO for creating/updating contacts
 type ContactInput struct {
 	Firstname          string            `json:"firstname" validate:"required,min=1,max=100"`

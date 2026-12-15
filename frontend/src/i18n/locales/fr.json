@@ -821,6 +821,18 @@
       "confirm": "Révoquer"
     }
   },
+  "timelineSettings": {
+    "title": "Chronologie",
+    "description": "Plage de dates par défaut pour la chronologie globale. L’utilisateur peut la modifier manuellement à chaque visite.",
+    "label": "Mois en arrière",
+    "help": "0 = aucun filtre de date (afficher toutes les notes).",
+    "invalid": "Les mois doivent être compris entre 0 et 60.",
+    "save": "Enregistrer la plage",
+    "saving": "Enregistrement...",
+    "saved": "Plage mise à jour",
+    "loadError": "Échec du chargement de la plage",
+    "saveError": "Échec de l'enregistrement de la plage"
+  },
   "noteBilling": {
     "title": "Étiquettes de facturation",
     "description": "Personnalisez le texte et la couleur des trois étiquettes affichées sur les notes.",
