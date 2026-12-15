@@ -21,8 +21,8 @@ func TestLatestMigrationVersion(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if version != 39 {
-		t.Fatalf("expected latest migration 39, got %d (update this test only when adding migrations)", version)
+	if version != 40 {
+		t.Fatalf("expected latest migration 40, got %d (update this test only when adding migrations)", version)
 	}
 }
 

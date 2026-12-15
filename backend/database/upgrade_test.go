@@ -108,8 +108,8 @@ func TestUpgradeFixturesToLatestPreservesData(t *testing.T) {
 			if info.Dirty {
 				t.Fatal("upgraded database is dirty")
 			}
-			if !info.UpToDate || info.Current != 39 {
-				t.Fatalf("expected schema 39 up to date, got %+v", info)
+			if !info.UpToDate || info.Current != 40 {
+				t.Fatalf("expected schema 40 up to date, got %+v", info)
 			}
 
 			for _, table := range tables {
@@ -130,14 +130,30 @@ func TestUpgradeFixturesToLatestPreservesData(t *testing.T) {
 				t.Errorf("contact 1 firstname changed: %q", firstname)
 			}
 
+			// Migration 000040 backfills existing notes and leaves the new
+			// user permission disabled; no row content is rewritten.
+			var badNotes, wrongPermissions int
+			if err := sqlDB.QueryRow("SELECT COUNT(*) FROM notes WHERE billing_status <> 'pending' OR billing_status IS NULL").Scan(&badNotes); err != nil {
+				t.Fatalf("notes billing status not readable after upgrade: %v", err)
+			}
+			if badNotes != 0 {
+				t.Errorf("expected all upgraded notes to be pending, found %d otherwise", badNotes)
+			}
+			if err := sqlDB.QueryRow("SELECT COUNT(*) FROM users WHERE can_manage_note_billing <> 0").Scan(&wrongPermissions); err != nil {
+				t.Fatalf("user billing permission not readable after upgrade: %v", err)
+			}
+			if wrongPermissions != 0 {
+				t.Errorf("expected billing permission disabled after upgrade, found %d enabled", wrongPermissions)
+			}
+
 			backups, err := filepath.Glob(filepath.Join(backupDir, "pre-upgrade-*.db"))
 			if err != nil {
 				t.Fatal(err)
 			}
-			if versionBefore < 39 && versionBefore >= 0 && len(backups) == 0 {
+			if versionBefore < 40 && versionBefore >= 0 && len(backups) == 0 {
 				t.Errorf("expected a pre-upgrade snapshot for %s (from version %d)", name, versionBefore)
 			}
-			if versionBefore == 39 && len(backups) != 0 {
+			if versionBefore == 40 && len(backups) != 0 {
 				t.Errorf("latest fixture should not create a snapshot, got %v", backups)
 			}
 		})
@@ -203,7 +219,7 @@ func TestNewDatabaseDoesNotNeedBackup(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !info.UpToDate || info.Current != 39 {
+	if !info.UpToDate || info.Current != 40 {
 		t.Fatalf("new database not at latest schema: %+v", info)
 	}
 	backups, err := filepath.Glob(filepath.Join(backupDir, "pre-upgrade-*.db"))

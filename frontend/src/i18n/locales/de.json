@@ -821,6 +821,20 @@
       "confirm": "Widerrufen"
     }
   },
+  "noteBilling": {
+    "title": "Abrechnungs-Labels",
+    "description": "Text und Farbe der drei in Noten angezeigten Labels anpassen.",
+    "pending": "Ausstehend",
+    "notInvoiced": "Nicht abgerechnet",
+    "invoiced": "Abgerechnet",
+    "change": "Label ändern",
+    "colorLabel": "Labelfarbe",
+    "save": "Labels speichern",
+    "saving": "Speichern...",
+    "saved": "Labels aktualisiert",
+    "loadError": "Labels konnten nicht geladen werden",
+    "saveError": "Labels konnten nicht gespeichert werden"
+  },
   "users": {
     "title": "Benutzerverwaltung",
     "loadError": "Benutzer konnten nicht geladen werden",
@@ -865,7 +879,9 @@
     "save": "Speichern",
     "saving": "Speichern...",
     "cancel": "Abbrechen",
-    "delete": "Löschen"
+    "delete": "Löschen",
+    "billingPermission": "Kann Abrechnungs-Labels ändern",
+    "billingPermissionChanged": "Abrechnungsberechtigung aktualisiert"
   },
   "client": {
     "documento": "Dokument"

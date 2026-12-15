@@ -905,6 +905,20 @@
       "confirm": "Revoke"
     }
   },
+  "noteBilling": {
+    "title": "Billing labels",
+    "description": "Customize the text and color of the three labels shown on notes.",
+    "pending": "Pending",
+    "notInvoiced": "Not invoiced",
+    "invoiced": "Invoiced",
+    "change": "Change label",
+    "colorLabel": "Label color",
+    "save": "Save labels",
+    "saving": "Saving...",
+    "saved": "Labels updated",
+    "loadError": "Failed to load labels",
+    "saveError": "Failed to save labels"
+  },
   "users": {
     "title": "User Management",
     "loadError": "Failed to load users",
@@ -949,7 +963,9 @@
     "save": "Save",
     "saving": "Saving...",
     "cancel": "Cancel",
-    "delete": "Delete"
+    "delete": "Delete",
+    "billingPermission": "Can change note billing labels",
+    "billingPermissionChanged": "Billing permission updated"
   },
   "client": {
     "documento": "Document"

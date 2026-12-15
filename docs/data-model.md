@@ -34,6 +34,8 @@ Notes let you capture free-text information.
 All notes attached to a specific contact appear in that contact's timeline. Use them to record things you've learned about a person, conversation highlights or anything you want to remember.
 Unassigned notes are not attached to any contact. They are accessible from the Notes page in the main navigation and can be used like a personal journal.
 
+Each note has a billing label shown below its date in the timeline: **Pendiente de facturar** (default for all existing and new notes), **No se factura** or **Facturado**. An admin can edit the labels' text and colors in Settings, and can grant individual users permission to change a note's label. Editing a note's title/content/date never changes its billing label.
+
 
 ## Reminders
 

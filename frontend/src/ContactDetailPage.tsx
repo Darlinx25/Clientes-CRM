@@ -42,6 +42,7 @@ import { useSnackbar } from './context/SnackbarContext';
 import { ApiError } from './api/client';
 import { handleFetchError } from './utils/errorHandler';
 import { useDateFormat } from './DateFormatProvider';
+import { useNoteBillingConfig } from './hooks/useNoteBillingConfig';
 
 // Extended Contact type with optional relations for local state
 interface ContactWithRelations extends Contact {
@@ -98,6 +99,7 @@ export default function ContactDetailPage() {
   const refreshNotesAndActivities = async () => {
     setNotesVersion(v => v + 1);
   };
+  const { config: billingConfig } = useNoteBillingConfig();
 
   // Custom hooks
   const {
@@ -513,6 +515,8 @@ export default function ContactDetailPage() {
               onPageChange={handleNotesPageChange}
               onAddNote={() => setNoteDialogOpen(true)}
               onViewDeleted={handleOpenDeletedNotes}
+              billingConfig={billingConfig}
+              onBillingChanged={refreshNotesAndActivities}
             />
           </CardContent>
         </Card>

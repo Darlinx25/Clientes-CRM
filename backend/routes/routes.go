@@ -54,6 +54,7 @@ func RegisterRoutes(router *gin.Engine, cfg *config.Config, db *gorm.DB, oidcPro
 			protected.GET("/users/enabled-contact-fields", controllers.GetEnabledContactFields)
 			protected.PATCH("/users/enabled-contact-fields", middleware.ValidateJSONMiddleware(&models.EnabledContactFieldsInput{}), controllers.UpdateEnabledContactFields)
 			protected.GET("/users/me", controllers.GetCurrentUser)
+			protected.GET("/note-billing-config", controllers.GetNoteBillingConfig)
 
 			// Contact routes
 			protected.GET("/contacts", controllers.GetContacts)
@@ -132,6 +133,7 @@ func RegisterRoutes(router *gin.Engine, cfg *config.Config, db *gorm.DB, oidcPro
 			protected.GET("/notes", controllers.GetAllNotes)
 			protected.POST("/notes", middleware.ValidateJSONMiddleware(&models.NoteInput{}), controllers.CreateUnassignedNote)
 			protected.PUT("/notes/:id", middleware.ValidateJSONMiddleware(&models.NoteInput{}), controllers.UpdateNote)
+			protected.PATCH("/notes/:id/billing-status", middleware.ValidateJSONMiddleware(&models.NoteBillingStatusInput{}), controllers.UpdateNoteBillingStatus)
 			protected.DELETE("/notes/:id", controllers.DeleteNote)
 
 			// Activity routes
@@ -210,6 +212,7 @@ func RegisterRoutes(router *gin.Engine, cfg *config.Config, db *gorm.DB, oidcPro
 			admin.POST("/backup", controllers.CreateBackup)
 			admin.GET("/auto-backup", controllers.GetAutoBackupSchedule)
 			admin.PUT("/auto-backup", middleware.ValidateJSONMiddleware(&models.AutoBackupInput{}), controllers.UpdateAutoBackupSchedule)
+			admin.PUT("/note-billing-config", middleware.ValidateJSONMiddleware(&services.NoteBillingConfig{}), controllers.UpdateNoteBillingConfig)
 		}
 
 		adminPanel := v1.Group("/admin/panel")

@@ -23,6 +23,8 @@ import NotesFilterBar from './NotesFilterBar';
 import { Note } from '../api/notes';
 import { useDateFormat } from '../DateFormatProvider';
 import NoteEditedInfo from './NoteEditedInfo';
+import NoteBillingChip from './NoteBillingChip';
+import type { NoteBillingConfig } from '../api/noteBilling';
 
 interface ContactTimelineProps {
   notes: Note[];
@@ -39,6 +41,8 @@ interface ContactTimelineProps {
   onPageChange: (_: ChangeEvent<unknown>, value: number) => void;
   onAddNote?: () => void;
   onViewDeleted?: () => void;
+  billingConfig?: NoteBillingConfig;
+  onBillingChanged?: (note: Note) => void;
 }
 
 export default function ContactTimeline({
@@ -56,6 +60,8 @@ export default function ContactTimeline({
   onPageChange,
   onAddNote,
   onViewDeleted,
+  billingConfig,
+  onBillingChanged,
 }: ContactTimelineProps) {
   const { t } = useTranslation();
   const { formatDate } = useDateFormat();
@@ -149,6 +155,9 @@ export default function ContactTimeline({
                             <EditIcon fontSize="small" />
                           </IconButton>
                         </Box>
+                        {billingConfig && onBillingChanged && (
+                          <NoteBillingChip note={note} config={billingConfig} onChanged={onBillingChanged} />
+                        )}
                         {note.author_name && (
                           <Typography variant="caption" color="text.disabled" sx={{ whiteSpace: 'nowrap' }}>
                             {note.author_name}

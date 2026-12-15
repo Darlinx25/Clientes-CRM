@@ -29,6 +29,13 @@ func TestMigrationsApplyAndRollback(t *testing.T) {
 	assertRowExists(t, dbPath, "SELECT COUNT(*) FROM company_types WHERE name = 'RtasFinExter'", 1)
 	assertRowExists(t, dbPath, "SELECT COUNT(*) FROM company_types WHERE name = 'Rentas Exterior'", 0)
 	assertRowExists(t, dbPath, "SELECT COUNT(*) FROM company_types WHERE name = 'Exonerado'", 1)
+	assertRowExists(t, dbPath, "SELECT COUNT(*) FROM pragma_table_info('notes') WHERE name = 'billing_status'", 1)
+	assertRowExists(t, dbPath, "SELECT COUNT(*) FROM pragma_table_info('users') WHERE name = 'can_manage_note_billing'", 1)
+
+	// Roll back 000040 (note billing status and user permission).
+	require.NoError(t, MigrateDown(dbPath))
+	assertRowExists(t, dbPath, "SELECT COUNT(*) FROM pragma_table_info('notes') WHERE name = 'billing_status'", 0)
+	assertRowExists(t, dbPath, "SELECT COUNT(*) FROM pragma_table_info('users') WHERE name = 'can_manage_note_billing'", 0)
 
 	// Roll back 000039 (rename "Rentas Exterior" -> "RtasFinExter").
 	require.NoError(t, MigrateDown(dbPath))

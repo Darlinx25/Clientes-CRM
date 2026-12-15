@@ -62,6 +62,10 @@ make release-check       # full local gate before a release
 - Do not add a dependency if the repository already has an equivalent.
 - The schema is defined only by SQL migrations in `backend/database/migrations/`.
   Never use `gorm.AutoMigrate` in production/runtime code.
+- Prefer admin-configurable settings (persisted in DB/app settings, editable
+  from the admin settings UI) for behavior defaults/policies the admin may need
+  to change. Avoid hardcoding such values; use code constants only for
+  internal/technical defaults.
 - Every behavior/data change includes a new or updated test; fix bugs with a
   regression test. A field/model change must be reviewed across all data paths:
   migration, model, validation/API, UI/i18n, import/export, sync, and

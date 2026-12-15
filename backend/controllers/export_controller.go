@@ -222,7 +222,7 @@ func ExportData(c *gin.Context) {
 	buf.WriteString("\n=== NOTES ===\n")
 
 	noteHeaders := []string{
-		"ID", "Contact ID", "Contact Name", "Content", "Date", "Created At", "Updated At",
+		"ID", "Contact ID", "Contact Name", "Content", "Date", "Billing Status", "Created At", "Updated At",
 	}
 	if err := writer.Write(noteHeaders); err != nil {
 		log.Error().Err(err).Msg("Failed to write note headers")
@@ -243,6 +243,7 @@ func ExportData(c *gin.Context) {
 			contactName,
 			note.Content,
 			note.Date.Format(time.RFC3339),
+			note.BillingStatus,
 			note.CreatedAt.Format(time.RFC3339),
 			note.UpdatedAt.Format(time.RFC3339),
 		}

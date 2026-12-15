@@ -98,6 +98,18 @@ export default function UserManagementSection() {
     }
   };
 
+  const toggleBillingPermission = async (user: User) => {
+    setError('');
+    setSuccess('');
+    try {
+      const updated = await updateUser(user.id, { can_manage_note_billing: !user.can_manage_note_billing });
+      setUsers(prev => prev.map(u => (u.id === updated.id ? updated : u)));
+      setSuccess(t('users.billingPermissionChanged'));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t('users.updateError'));
+    }
+  };
+
   const toggleAdmin = async (user: User) => {
     setError('');
     setSuccess('');
@@ -178,6 +190,15 @@ export default function UserManagementSection() {
                               checked={user.is_admin}
                               onChange={() => toggleAdmin(user)}
                               disabled={isSelf}
+                            />
+                          </Tooltip>
+                          <Tooltip title={t('users.billingPermission')}>
+                            <Switch
+                              size="small"
+                              checked={user.is_admin || !!user.can_manage_note_billing}
+                              onChange={() => toggleBillingPermission(user)}
+                              disabled={isSelf || user.is_admin}
+                              inputProps={{ 'aria-label': t('users.billingPermission') }}
                             />
                           </Tooltip>
                           <Tooltip title={t('users.delete')}>

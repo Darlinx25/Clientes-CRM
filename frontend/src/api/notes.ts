@@ -6,6 +6,7 @@ export interface Note {
   title: string;
   content: string;
   date: string;
+  billing_status?: 'pending' | 'not_invoiced' | 'invoiced';
   contact_id?: number;
   CreatedAt: string;
   UpdatedAt: string;

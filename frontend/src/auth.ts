@@ -17,6 +17,7 @@ export interface UserInfo {
   user_id: number;
   username: string;
   is_admin: boolean;
+  can_manage_note_billing: boolean;
 }
 
 export async function loginUser(identifier: string, password: string): Promise<LoginResponse> {
@@ -56,6 +57,7 @@ export async function fetchAndCacheUserInfo(): Promise<UserInfo | null> {
       user_id: data.ID,
       username: data.Username,
       is_admin: data.is_admin || false,
+      can_manage_note_billing: data.can_manage_note_billing || false,
     };
     localStorage.setItem(USER_INFO_KEY, JSON.stringify(userInfo));
     return userInfo;
@@ -104,6 +106,7 @@ interface DecodedToken {
   user_id: number;
   username: string;
   is_admin: boolean;
+  can_manage_note_billing: boolean;
   exp: number;
 }
 
@@ -120,6 +123,7 @@ export function decodeToken(): DecodedToken | null {
       user_id: userInfo.user_id,
       username: userInfo.username,
       is_admin: userInfo.is_admin,
+      can_manage_note_billing: userInfo.can_manage_note_billing || false,
       exp: 0, // Expiry handled server-side via cookie
     };
   } catch {

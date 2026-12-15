@@ -93,13 +93,19 @@ type DiscoveredAddressBook struct {
 	Description string `json:"description"`
 }
 
-// NoteInput represents the DTO for creating/updating notes
+// NoteInput represents the DTO for creating/updating notes. Billing status is
+// intentionally excluded: it has its own permission-protected endpoint.
 type NoteInput struct {
 	Title     string    `json:"title" validate:"max=200"`
 	Content   string    `json:"content" validate:"required,min=1,max=5000"`
 	Date      time.Time `json:"date" validate:"required"`
 	ContactID *uint     `json:"contact_id" validate:"omitempty,gt=0"`
 	CompanyID *uint     `json:"company_id" validate:"omitempty,gt=0"`
+}
+
+// NoteBillingStatusInput changes only a note's billing status.
+type NoteBillingStatusInput struct {
+	Status string `json:"status" validate:"required,oneof=pending not_invoiced invoiced"`
 }
 
 // ContactInput represents the DTO for creating/updating contacts
@@ -234,14 +240,15 @@ type GraphResponse struct {
 
 // AdminUserResponse - user data returned to admin (no password)
 type AdminUserResponse struct {
-	ID         uint      `json:"id"`
-	Username   string    `json:"username"`
-	Email      string    `json:"email"`
-	Language   string    `json:"language"`
-	DateFormat string    `json:"date_format"`
-	IsAdmin    bool      `json:"is_admin"`
-	CreatedAt  time.Time `json:"created_at"`
-	UpdatedAt  time.Time `json:"updated_at"`
+	ID                   uint      `json:"id"`
+	Username             string    `json:"username"`
+	Email                string    `json:"email"`
+	Language             string    `json:"language"`
+	DateFormat           string    `json:"date_format"`
+	IsAdmin              bool      `json:"is_admin"`
+	CanManageNoteBilling bool      `json:"can_manage_note_billing"`
+	CreatedAt            time.Time `json:"created_at"`
+	UpdatedAt            time.Time `json:"updated_at"`
 }
 
 // /users/me payload: standard user fields plus caller's UI preferences (custom field names and enabled contact fields)
@@ -253,10 +260,11 @@ type CurrentUserResponse struct {
 
 // AdminUserUpdateInput - DTO for admin updating a user
 type AdminUserUpdateInput struct {
-	Username *string `json:"username" validate:"omitempty,min=1,max=50,no_at_sign"`
-	Email    *string `json:"email" validate:"omitempty,email"`
-	Password *string `json:"password" validate:"omitempty"`
-	IsAdmin  *bool   `json:"is_admin"`
+	Username             *string `json:"username" validate:"omitempty,min=1,max=50,no_at_sign"`
+	Email                *string `json:"email" validate:"omitempty,email"`
+	Password             *string `json:"password" validate:"omitempty"`
+	IsAdmin              *bool   `json:"is_admin"`
+	CanManageNoteBilling *bool   `json:"can_manage_note_billing"`
 }
 
 // AdminUsersListResponse - paginated list of users

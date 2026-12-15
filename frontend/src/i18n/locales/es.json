@@ -958,6 +958,20 @@
       "confirm": "Revocar"
     }
   },
+  "noteBilling": {
+    "title": "Etiquetas de facturación",
+    "description": "Personalizá el texto y el color de las tres etiquetas que se muestran en las notas.",
+    "pending": "Pendiente de facturar",
+    "notInvoiced": "No se factura",
+    "invoiced": "Facturado",
+    "change": "Cambiar etiqueta",
+    "colorLabel": "Color de la etiqueta",
+    "save": "Guardar etiquetas",
+    "saving": "Guardando...",
+    "saved": "Etiquetas actualizadas",
+    "loadError": "Error al cargar las etiquetas",
+    "saveError": "Error al guardar las etiquetas"
+  },
   "users": {
     "title": "Gestión de Usuarios",
     "loadError": "Error al cargar los usuarios",
@@ -1002,6 +1016,8 @@
     "save": "Guardar",
     "saving": "Guardando...",
     "cancel": "Cancelar",
-    "delete": "Eliminar"
+    "delete": "Eliminar",
+    "billingPermission": "Puede cambiar etiquetas de facturación",
+    "billingPermissionChanged": "Permiso de facturación actualizado"
   }
 }

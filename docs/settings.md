@@ -25,3 +25,7 @@ Choose your preference between light mode and dark mode. This setting is stored 
 
 Define custom fields that appear on all your contacts for tracking information that doesn't fit into the standard contact fields. You can change the order of the custom fields, though they will always be displayed after the standard fields.
 
+## Billing labels (admin)
+
+Admins can change the text and color of the three labels shown on notes in the global and contact timelines. New notes and notes created before this feature default to "Pendiente de facturar". In the user management section, admins can also grant non-admin users permission to change a note's billing label; admins always have that permission.
+

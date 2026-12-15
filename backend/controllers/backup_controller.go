@@ -82,3 +82,45 @@ func UpdateAutoBackupSchedule(c *gin.Context) {
 	}
 	c.JSON(http.StatusOK, saved)
 }
+
+// GetNoteBillingConfig returns the admin-editable labels/colors shown on notes.
+// Any authenticated user may read them so labels render for everyone.
+//
+//	GET /api/v1/note-billing-config (authenticated)
+func GetNoteBillingConfig(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+	config, err := services.GetNoteBillingConfig(db)
+	if err != nil {
+		apperrors.AbortWithError(c, apperrors.ErrDatabase("Failed to load note billing settings").WithError(err))
+		return
+	}
+	c.JSON(http.StatusOK, config)
+}
+
+// UpdateNoteBillingConfig validates and persists the labels/colors for the
+// three fixed note billing statuses.
+//
+//	PUT /api/v1/admin/note-billing-config (admin only)
+func UpdateNoteBillingConfig(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+	input, gvErr := middleware.GetValidated[services.NoteBillingConfig](c)
+	if gvErr != nil {
+		apperrors.AbortWithError(c, gvErr)
+		return
+	}
+	if err := services.SaveNoteBillingConfig(db, *input); err != nil {
+		var verr *services.ConfigValidationError
+		if errors.As(err, &verr) {
+			apperrors.AbortWithError(c, apperrors.ErrInvalidInput(verr.Field, verr.Err.Error()))
+			return
+		}
+		apperrors.AbortWithError(c, apperrors.ErrDatabase("Failed to save note billing settings").WithError(err))
+		return
+	}
+	saved, err := services.GetNoteBillingConfig(db)
+	if err != nil {
+		apperrors.AbortWithError(c, apperrors.ErrDatabase("Failed to reload note billing settings").WithError(err))
+		return
+	}
+	c.JSON(http.StatusOK, saved)
+}

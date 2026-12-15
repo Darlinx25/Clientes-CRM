@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"strings"
 
-	apperrors "meerkat/errors"
 	"meerkat/config"
+	apperrors "meerkat/errors"
 	"meerkat/logger"
 	"meerkat/middleware"
 	"meerkat/models"
@@ -52,14 +52,15 @@ func GetCurrentUser(c *gin.Context) {
 
 	c.JSON(http.StatusOK, models.CurrentUserResponse{
 		AdminUserResponse: models.AdminUserResponse{
-			ID:         user.ID,
-			Username:   user.Username,
-			Email:      user.Email,
-			Language:   user.Language,
-			DateFormat: user.DateFormat,
-			IsAdmin:    user.IsAdmin,
-			CreatedAt:  user.CreatedAt,
-			UpdatedAt:  user.UpdatedAt,
+			ID:                   user.ID,
+			Username:             user.Username,
+			Email:                user.Email,
+			Language:             user.Language,
+			DateFormat:           user.DateFormat,
+			IsAdmin:              user.IsAdmin,
+			CanManageNoteBilling: user.CanManageNoteBilling,
+			CreatedAt:            user.CreatedAt,
+			UpdatedAt:            user.UpdatedAt,
 		},
 		CustomFieldNames:     user.CustomFieldNames,
 		EnabledContactFields: user.EnabledContactFields,
@@ -89,14 +90,15 @@ func ListUsers(c *gin.Context) {
 	userResponses := make([]models.AdminUserResponse, len(users))
 	for i, user := range users {
 		userResponses[i] = models.AdminUserResponse{
-			ID:         user.ID,
-			Username:   user.Username,
-			Email:      user.Email,
-			Language:   user.Language,
-			DateFormat: user.DateFormat,
-			IsAdmin:    user.IsAdmin,
-			CreatedAt:  user.CreatedAt,
-			UpdatedAt:  user.UpdatedAt,
+			ID:                   user.ID,
+			Username:             user.Username,
+			Email:                user.Email,
+			Language:             user.Language,
+			DateFormat:           user.DateFormat,
+			IsAdmin:              user.IsAdmin,
+			CanManageNoteBilling: user.CanManageNoteBilling,
+			CreatedAt:            user.CreatedAt,
+			UpdatedAt:            user.UpdatedAt,
 		}
 	}
 
@@ -138,14 +140,15 @@ func GetUser(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, models.AdminUserResponse{
-		ID:         user.ID,
-		Username:   user.Username,
-		Email:      user.Email,
-		Language:   user.Language,
-		DateFormat: user.DateFormat,
-		IsAdmin:    user.IsAdmin,
-		CreatedAt:  user.CreatedAt,
-		UpdatedAt:  user.UpdatedAt,
+		ID:                   user.ID,
+		Username:             user.Username,
+		Email:                user.Email,
+		Language:             user.Language,
+		DateFormat:           user.DateFormat,
+		IsAdmin:              user.IsAdmin,
+		CanManageNoteBilling: user.CanManageNoteBilling,
+		CreatedAt:            user.CreatedAt,
+		UpdatedAt:            user.UpdatedAt,
 	})
 }
 
@@ -226,6 +229,9 @@ func UpdateUser(c *gin.Context) {
 	if input.IsAdmin != nil {
 		user.IsAdmin = *input.IsAdmin
 	}
+	if input.CanManageNoteBilling != nil {
+		user.CanManageNoteBilling = *input.CanManageNoteBilling
+	}
 
 	if err := db.Save(&user).Error; err != nil {
 		log.Error().Err(err).Uint("user_id", user.ID).Msg("Failed to update user")
@@ -238,14 +244,15 @@ func UpdateUser(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, models.AdminUserResponse{
-		ID:         user.ID,
-		Username:   user.Username,
-		Email:      user.Email,
-		Language:   user.Language,
-		DateFormat: user.DateFormat,
-		IsAdmin:    user.IsAdmin,
-		CreatedAt:  user.CreatedAt,
-		UpdatedAt:  user.UpdatedAt,
+		ID:                   user.ID,
+		Username:             user.Username,
+		Email:                user.Email,
+		Language:             user.Language,
+		DateFormat:           user.DateFormat,
+		IsAdmin:              user.IsAdmin,
+		CanManageNoteBilling: user.CanManageNoteBilling,
+		CreatedAt:            user.CreatedAt,
+		UpdatedAt:            user.UpdatedAt,
 	})
 }
 

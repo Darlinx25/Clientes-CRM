@@ -68,10 +68,11 @@ func TestExportData(t *testing.T) {
 	// Create a note
 	noteDate := time.Date(2024, 7, 10, 10, 0, 0, 0, time.UTC)
 	note := models.Note{
-		UserID:    user.ID,
-		ContactID: &contact1.ID,
-		Content:   "Remember to follow up about the project",
-		Date:      noteDate,
+		UserID:        user.ID,
+		ContactID:     &contact1.ID,
+		Content:       "Remember to follow up about the project",
+		Date:          noteDate,
+		BillingStatus: "invoiced",
 	}
 	db.Create(&note)
 
@@ -131,7 +132,8 @@ func TestExportData(t *testing.T) {
 
 	// Verify notes section
 	assert.Contains(t, body, "=== NOTES ===")
-	assert.Contains(t, body, "Remember to follow up about the project")
+	assert.Contains(t, body, "Billing Status")
+	assert.Contains(t, body, "invoiced")
 
 	// Verify reminders section
 	assert.Contains(t, body, "=== REMINDERS ===")

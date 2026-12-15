@@ -34,6 +34,7 @@ import { isAdmin } from './auth';
 import { normalizeTime24 } from './utils';
 import { ThemePreference, useThemePreference } from './AppThemeProvider';
 import UserManagementSection from './components/UserManagementSection';
+import NoteBillingConfigSection from './components/NoteBillingConfigSection';
 
 export default function SettingsPage() {
   const { t } = useTranslation();
@@ -356,6 +357,7 @@ export default function SettingsPage() {
         </Card>
       )}
 
+      {isAdmin() && <NoteBillingConfigSection />}
       {isAdmin() && <UserManagementSection />}
     </Box>
   );

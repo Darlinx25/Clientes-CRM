@@ -14,6 +14,7 @@ type User struct {
 	Language                 string     `gorm:"default:'es'" json:"language" validate:"omitempty,oneof=en de it es fr"`
 	DateFormat               string     `gorm:"default:'eu'" json:"date_format" validate:"omitempty,oneof=eu us iso"`
 	IsAdmin                  bool       `gorm:"default:false" json:"is_admin"`
+	CanManageNoteBilling     bool       `gorm:"not null;default:false" json:"can_manage_note_billing"`
 	PasswordResetTokenHash   *string    `gorm:"column:password_reset_token_hash"`
 	PasswordResetExpiresAt   *time.Time `gorm:"column:password_reset_expires_at"`
 	PasswordResetRequestedAt *time.Time `gorm:"column:password_reset_requested_at"`

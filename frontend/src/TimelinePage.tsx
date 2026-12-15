@@ -30,6 +30,8 @@ import { handleError } from './utils/errorHandler';
 import { getInitials, avatarColorFor } from './utils/avatar';
 import { useDateFormat } from './DateFormatProvider';
 import NotesFilterBar from './components/NotesFilterBar';
+import NoteBillingChip from './components/NoteBillingChip';
+import { useNoteBillingConfig } from './hooks/useNoteBillingConfig';
 
 const NOTES_PER_PAGE = 15;
 
@@ -46,6 +48,7 @@ const TimelinePage: React.FC = () => {
   const { t } = useTranslation();
   const { formatDate } = useDateFormat();
   const navigate = useNavigate();
+  const { config: billingConfig } = useNoteBillingConfig();
   const [searchInput, setSearchInput] = useState('');
   const debouncedSearch = useDebouncedValue(searchInput, 400);
   const [page, setPage] = useState(1);
@@ -223,15 +226,14 @@ const TimelinePage: React.FC = () => {
                           </Typography>
                         )}
                       </Box>
-                      {formatDate(note.date) && (
-                        <Typography
-                          variant="caption"
-                          color="text.secondary"
-                          sx={{ whiteSpace: 'nowrap', ml: 1, flexShrink: 0 }}
-                        >
-                          {formatDate(note.date)}
-                        </Typography>
-                      )}
+                      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', ml: 1, flexShrink: 0 }}>
+                        {formatDate(note.date) && (
+                          <Typography variant="caption" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>
+                            {formatDate(note.date)}
+                          </Typography>
+                        )}
+                        <NoteBillingChip note={note} config={billingConfig} onChanged={refetch} />
+                      </Box>
                     </Box>
                     {isContactClickable && note.title && (
                       <Typography

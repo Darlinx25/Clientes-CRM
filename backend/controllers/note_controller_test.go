@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"meerkat/middleware"
 	"meerkat/models"
+	"meerkat/services"
 	"net/http"
 	"net/http/httptest"
 	"strconv"
@@ -13,6 +14,7 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestGetContactNotes(t *testing.T) {
@@ -438,4 +440,164 @@ func TestDeleteNote(t *testing.T) {
 	var responseBody map[string]string
 	json.Unmarshal(w.Body.Bytes(), &responseBody)
 	assert.Equal(t, "Note deleted", responseBody["message"])
+}
+
+func TestUpdateNoteBillingStatusPermissions(t *testing.T) {
+	tests := []struct {
+		name       string
+		isAdmin    bool
+		canManage  bool
+		wantStatus int
+	}{
+		{name: "admin can change", isAdmin: true, wantStatus: http.StatusOK},
+		{name: "permitted user can change", canManage: true, wantStatus: http.StatusOK},
+		{name: "regular user is forbidden", wantStatus: http.StatusForbidden},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			db, router := setupRouter()
+			var user models.User
+			db.First(&user)
+			user.IsAdmin = tt.isAdmin
+			user.CanManageNoteBilling = tt.canManage
+			db.Save(&user)
+
+			note := models.Note{UserID: user.ID, Content: "billing test", Date: time.Now(), BillingStatus: "pending"}
+			db.Create(&note)
+			router.PATCH("/notes/:id/billing-status", middleware.ValidateJSONMiddleware(&models.NoteBillingStatusInput{}), UpdateNoteBillingStatus)
+
+			req, _ := http.NewRequest("PATCH", fmt.Sprintf("/notes/%d/billing-status", note.ID), bytes.NewBufferString(`{"status":"invoiced"}`))
+			req.Header.Set("Content-Type", "application/json")
+			w := httptest.NewRecorder()
+			router.ServeHTTP(w, req)
+
+			assert.Equal(t, tt.wantStatus, w.Code)
+			var stored models.Note
+			db.First(&stored, note.ID)
+			if tt.wantStatus == http.StatusOK {
+				assert.Equal(t, "invoiced", stored.BillingStatus)
+			} else {
+				assert.Equal(t, "pending", stored.BillingStatus)
+			}
+		})
+	}
+}
+
+func TestUpdateNoteBillingStatusRejectsInvalidInput(t *testing.T) {
+	tests := []struct {
+		name       string
+		url        string
+		body       string
+		wantStatus int
+	}{
+		{name: "invalid status", url: "/notes/1/billing-status", body: `{"status":"unknown"}`, wantStatus: http.StatusBadRequest},
+		{name: "missing note", url: "/notes/999/billing-status", body: `{"status":"invoiced"}`, wantStatus: http.StatusNotFound},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			db, router := setupRouter()
+			var user models.User
+			db.First(&user)
+			user.CanManageNoteBilling = true
+			db.Save(&user)
+			note := models.Note{UserID: user.ID, Content: "billing test", Date: time.Now(), BillingStatus: "pending"}
+			db.Create(&note)
+
+			router.PATCH("/notes/:id/billing-status", middleware.ValidateJSONMiddleware(&models.NoteBillingStatusInput{}), UpdateNoteBillingStatus)
+			req, _ := http.NewRequest("PATCH", tt.url, bytes.NewBufferString(tt.body))
+			req.Header.Set("Content-Type", "application/json")
+			w := httptest.NewRecorder()
+			router.ServeHTTP(w, req)
+			assert.Equal(t, tt.wantStatus, w.Code)
+
+			var stored models.Note
+			db.First(&stored, note.ID)
+			assert.Equal(t, "pending", stored.BillingStatus)
+		})
+	}
+}
+
+func TestUpdateNoteDoesNotChangeBillingStatus(t *testing.T) {
+	db, router := setupRouter()
+	var user models.User
+	db.First(&user)
+
+	note := models.Note{UserID: user.ID, Content: "old", Date: time.Now(), BillingStatus: "invoiced"}
+	db.Create(&note)
+
+	router.PUT("/notes/:id", middleware.ValidateJSONMiddleware(&models.NoteInput{}), UpdateNote)
+	body := fmt.Sprintf(`{"title":"new title","content":"new content","date":%q}`, time.Now().Format(time.RFC3339))
+	req, _ := http.NewRequest("PUT", fmt.Sprintf("/notes/%d", note.ID), bytes.NewBufferString(body))
+	req.Header.Set("Content-Type", "application/json")
+	w := httptest.NewRecorder()
+	router.ServeHTTP(w, req)
+	assert.Equal(t, http.StatusOK, w.Code)
+
+	var stored models.Note
+	db.First(&stored, note.ID)
+	assert.Equal(t, "invoiced", stored.BillingStatus)
+	assert.Equal(t, "new content", stored.Content)
+}
+
+func TestAdminCanGrantNoteBillingPermission(t *testing.T) {
+	db, router := setupRouter()
+	var admin models.User
+	db.First(&admin)
+	admin.IsAdmin = true
+	db.Save(&admin)
+
+	other := models.User{Username: "other", Password: "password123", Email: "other@example.com"}
+	db.Create(&other)
+
+	router.PATCH("/admin/users/:id", middleware.ValidateJSONMiddleware(&models.AdminUserUpdateInput{}), UpdateUser)
+	req, _ := http.NewRequest("PATCH", fmt.Sprintf("/admin/users/%d", other.ID), bytes.NewBufferString(`{"can_manage_note_billing":true}`))
+	req.Header.Set("Content-Type", "application/json")
+	w := httptest.NewRecorder()
+	router.ServeHTTP(w, req)
+	assert.Equal(t, http.StatusOK, w.Code)
+
+	var stored models.User
+	db.First(&stored, other.ID)
+	assert.True(t, stored.CanManageNoteBilling)
+}
+
+func TestNoteBillingConfigEndpoints(t *testing.T) {
+	db, router := setupRouter()
+	require.NoError(t, db.AutoMigrate(&models.AppSetting{}))
+
+	router.GET("/note-billing-config", GetNoteBillingConfig)
+	router.PUT("/note-billing-config", middleware.ValidateJSONMiddleware(&services.NoteBillingConfig{}), UpdateNoteBillingConfig)
+
+	getReq, _ := http.NewRequest("GET", "/note-billing-config", nil)
+	getRec := httptest.NewRecorder()
+	router.ServeHTTP(getRec, getReq)
+	assert.Equal(t, http.StatusOK, getRec.Code)
+	var cfg services.NoteBillingConfig
+	require.NoError(t, json.Unmarshal(getRec.Body.Bytes(), &cfg))
+	assert.Equal(t, "Pendiente de facturar", cfg.Pending.Label)
+
+	cfg.Invoiced.Label = "Cobrado"
+	body, err := json.Marshal(cfg)
+	require.NoError(t, err)
+	putReq, _ := http.NewRequest("PUT", "/note-billing-config", bytes.NewReader(body))
+	putReq.Header.Set("Content-Type", "application/json")
+	putRec := httptest.NewRecorder()
+	router.ServeHTTP(putRec, putReq)
+	assert.Equal(t, http.StatusOK, putRec.Code)
+
+	stored, err := services.GetNoteBillingConfig(db)
+	require.NoError(t, err)
+	assert.Equal(t, "Cobrado", stored.Invoiced.Label)
+
+	badReq, _ := http.NewRequest("PUT", "/note-billing-config", bytes.NewBufferString(`{"pending":{"label":"","color":"#f2c94c"},"not_invoiced":{"label":"x","color":"#9e9e9e"},"invoiced":{"label":"x","color":"#27ae60"}}`))
+	badReq.Header.Set("Content-Type", "application/json")
+	badRec := httptest.NewRecorder()
+	router.ServeHTTP(badRec, badReq)
+	assert.Equal(t, http.StatusBadRequest, badRec.Code)
+
+	stored, err = services.GetNoteBillingConfig(db)
+	require.NoError(t, err)
+	assert.Equal(t, "Cobrado", stored.Invoiced.Label)
 }

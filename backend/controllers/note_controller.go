@@ -509,7 +509,7 @@ func GetNotesForContact(c *gin.Context) {
 
 	if search != "" {
 		like := "%" + foldTerm(search) + "%"
-		baseQuery = baseQuery.Where("(" + accentFoldExpr("notes.title") + " LIKE ? OR " + accentFoldExpr("notes.content") + " LIKE ?)", like, like)
+		baseQuery = baseQuery.Where("("+accentFoldExpr("notes.title")+" LIKE ? OR "+accentFoldExpr("notes.content")+" LIKE ?)", like, like)
 	}
 
 	countQuery := baseQuery.Session(&gorm.Session{})
@@ -537,4 +537,53 @@ func GetNotesForContact(c *gin.Context) {
 		"page":  pagination.Page,
 		"limit": pagination.Limit,
 	})
+}
+
+// UpdateNoteBillingStatus changes only a note's billing label. Editing the
+// note itself never changes this field, so permission is enforced here.
+func UpdateNoteBillingStatus(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+	userID, ok := currentUserID(c)
+	if !ok {
+		return
+	}
+
+	var user models.User
+	if err := db.Select("id", "is_admin", "can_manage_note_billing").First(&user, userID).Error; err != nil {
+		apperrors.AbortWithError(c, apperrors.ErrDatabase("Failed to load user").WithError(err))
+		return
+	}
+	if !user.IsAdmin && !user.CanManageNoteBilling {
+		apperrors.AbortWithError(c, apperrors.ErrForbidden("Not allowed to change note billing status"))
+		return
+	}
+
+	input, appErr := middleware.GetValidated[models.NoteBillingStatusInput](c)
+	if appErr != nil {
+		apperrors.AbortWithError(c, appErr)
+		return
+	}
+	if !services.IsValidNoteBillingStatus(input.Status) {
+		apperrors.AbortWithError(c, apperrors.ErrInvalidInput("status", "Invalid billing status"))
+		return
+	}
+
+	var note models.Note
+	if err := db.First(&note, c.Param("id")).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			apperrors.AbortWithError(c, apperrors.ErrNotFound("Note").WithDetails("id", c.Param("id")))
+		} else {
+			apperrors.AbortWithError(c, apperrors.ErrDatabase("Failed to retrieve note").WithError(err))
+		}
+		return
+	}
+
+	if err := db.Model(&note).Update("billing_status", input.Status).Error; err != nil {
+		apperrors.AbortWithError(c, apperrors.ErrDatabase("Failed to update billing status").WithError(err))
+		return
+	}
+	note.BillingStatus = input.Status
+
+	go services.TriggerWebhooks(db, currentConfig(c), userID, "note.updated", note)
+	c.JSON(http.StatusOK, note)
 }

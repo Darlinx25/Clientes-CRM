@@ -821,6 +821,20 @@
       "confirm": "Revoca"
     }
   },
+  "noteBilling": {
+    "title": "Etichette di fatturazione",
+    "description": "Personalizza il testo e il colore delle tre etichette mostrate nelle note.",
+    "pending": "In attesa",
+    "notInvoiced": "Non fatturato",
+    "invoiced": "Fatturato",
+    "change": "Cambia etichetta",
+    "colorLabel": "Colore dell'etichetta",
+    "save": "Salva etichette",
+    "saving": "Salvataggio...",
+    "saved": "Etichette aggiornate",
+    "loadError": "Caricamento etichette non riuscito",
+    "saveError": "Salvataggio etichette non riuscito"
+  },
   "users": {
     "title": "Gestione Utenti",
     "loadError": "Caricamento utenti fallito",
@@ -865,7 +879,9 @@
     "save": "Salva",
     "saving": "Salvataggio...",
     "cancel": "Annulla",
-    "delete": "Elimina"
+    "delete": "Elimina",
+    "billingPermission": "Può modificare le etichette di fatturazione",
+    "billingPermissionChanged": "Autorizzazione aggiornata"
   },
   "client": {
     "documento": "Documento"

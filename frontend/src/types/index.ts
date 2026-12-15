@@ -69,6 +69,7 @@ export interface User {
   username: string;
   language: string;
   is_admin: boolean;
+  can_manage_note_billing?: boolean;
   created_at: string;
   updated_at: string;
   // Present only on the /users/me response (CurrentUserResponse), not in admin lists.
@@ -115,6 +116,7 @@ export interface UserUpdateInput {
   email?: string;
   password?: string;
   is_admin?: boolean;
+  can_manage_note_billing?: boolean;
 }
 
 /**

@@ -123,8 +123,11 @@ Every request and response carries an `X-Request-ID` header created by the middl
 | `GET` | `/notes` | List unassigned notes |
 | `POST` | `/notes` | Create an unassigned note |
 | `GET` | `/notes/:id` | Get a note |
-| `PUT` | `/notes/:id` | Update a note |
+| `PUT` | `/notes/:id` | Update a note (does not change its billing status) |
+| `PATCH` | `/notes/:id/billing-status` | Change billing status (admin or users with the billing permission) |
 | `DELETE` | `/notes/:id` | Delete a note |
+| `GET` | `/note-billing-config` | Get the three billing labels/colors (authenticated) |
+| `PUT` | `/admin/note-billing-config` | Update billing labels/colors (admin) |
 
 ### Activities
 
