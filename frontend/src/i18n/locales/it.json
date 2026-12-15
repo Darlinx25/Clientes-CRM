@@ -16,7 +16,8 @@
     "users": "Utenti",
     "apiTokens": "Token API",
     "integrations": "Integrazioni",
-    "data": "Dati"
+    "data": "Dati",
+    "works": "Lavori"
   },
   "dashboard": {
     "welcome": "Benvenuto nel Cruscotto di Meerkat CRM",
@@ -289,7 +290,9 @@
     "archive": "Archivia",
     "unarchive": "Ripristina",
     "archivedBadge": "Archiviato",
-    "archiveConfirmation": "Sei sicuro di voler archiviare questo contatto? Tutti i promemoria verranno eliminati. Potrai ripristinarlo in seguito, ma i promemoria non verranno recuperati."
+    "archiveConfirmation": "Sei sicuro di voler archiviare questo contatto? Tutti i promemoria verranno eliminati. Potrai ripristinarlo in seguito, ma i promemoria non verranno recuperati.",
+    "notesTab": "Note",
+    "worksTab": "Lavori"
   },
   "noteDialog": {
     "title": "Aggiungi Nota",
@@ -910,5 +913,26 @@
     "exportExcel": "Esporta in Excel",
     "exporting": "Esportazione...",
     "exportError": "Impossibile esportare le note"
+  },
+  "works": {
+    "title": "Lavori",
+    "add": "Registra lavoro",
+    "work": "Lavoro",
+    "registeredBy": "Registrato da",
+    "empty": "Nessun lavoro registrato",
+    "noResults": "Nessun lavoro corrisponde ai filtri"
+  },
+  "workDialog": {
+    "title": "Registra lavoro",
+    "client": "Cliente",
+    "searchClient": "Cerca cliente...",
+    "clientRequired": "Seleziona un cliente",
+    "workTitle": "Lavoro (titolo)",
+    "description": "Descrizione",
+    "required": "La descrizione è obbligatoria",
+    "saveError": "Impossibile salvare il lavoro",
+    "saving": "Salvataggio...",
+    "save": "Salva",
+    "editTitle": "Modifica lavoro"
   }
 }

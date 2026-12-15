@@ -16,7 +16,8 @@
     "users": "Utilisateurs",
     "apiTokens": "Jetons API",
     "integrations": "Intégrations",
-    "data": "Données"
+    "data": "Données",
+    "works": "Travaux"
   },
   "dashboard": {
     "welcome": "Bienvenue sur le tableau de bord Meerkat CRM",
@@ -289,7 +290,9 @@
     "archive": "Archiver",
     "unarchive": "Désarchiver",
     "archivedBadge": "Archivé",
-    "archiveConfirmation": "Êtes-vous sûr de vouloir archiver ce contact ? Tous les rappels seront supprimés. Vous pourrez le désarchiver plus tard, mais les rappels ne seront pas restaurés."
+    "archiveConfirmation": "Êtes-vous sûr de vouloir archiver ce contact ? Tous les rappels seront supprimés. Vous pourrez le désarchiver plus tard, mais les rappels ne seront pas restaurés.",
+    "notesTab": "Notes",
+    "worksTab": "Travaux"
   },
   "noteDialog": {
     "title": "Ajouter une note",
@@ -910,5 +913,26 @@
     "exportExcel": "Exporter vers Excel",
     "exporting": "Exportation...",
     "exportError": "Échec de l'exportation des notes"
+  },
+  "works": {
+    "title": "Travaux",
+    "add": "Enregistrer un travail",
+    "work": "Travail",
+    "registeredBy": "Enregistré par",
+    "empty": "Aucun travail enregistré",
+    "noResults": "Aucun travail ne correspond aux filtres"
+  },
+  "workDialog": {
+    "title": "Enregistrer un travail",
+    "client": "Client",
+    "searchClient": "Rechercher un client...",
+    "clientRequired": "Sélectionnez un client",
+    "workTitle": "Travail (titre)",
+    "description": "Description",
+    "required": "La description est requise",
+    "saveError": "Impossible d’enregistrer le travail",
+    "saving": "Enregistrement...",
+    "save": "Enregistrer",
+    "editTitle": "Modifier le travail"
   }
 }

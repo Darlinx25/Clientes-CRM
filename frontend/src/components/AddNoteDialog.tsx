@@ -109,6 +109,7 @@ export default function AddNoteDialog({ open, onClose, onSave, contactRequired =
                   label={t('noteDialog.client')}
                   placeholder={t('noteDialog.searchClient')}
                   required
+                  autoFocus
                   error={contactRequired && !selected && error === t('noteDialog.clientRequired')}
                   helperText={error === t('noteDialog.clientRequired') ? error : undefined}
                 />

@@ -9,7 +9,8 @@
     "timeline": "Línea de Tiempo",
     "settings": "Configuración",
     "profile": "Perfil",
-    "admin": "Administración"
+    "admin": "Administración",
+    "works": "Trabajos"
   },
   "dashboard": {
     "welcome": "Bienvenido al Panel de Clientes",
@@ -302,7 +303,9 @@
     "viewDeletedNotes": "Ver eliminadas",
     "deletedNotes": "Notas eliminadas",
     "noDeletedNotes": "No hay notas eliminadas",
-    "deletedAt": "Eliminada"
+    "deletedAt": "Eliminada",
+    "notesTab": "Notas",
+    "worksTab": "Trabajos"
   },
   "noteEdited": {
     "edited": "Editada",
@@ -1040,5 +1043,26 @@
     "delete": "Eliminar",
     "billingPermission": "Puede cambiar etiquetas de facturación",
     "billingPermissionChanged": "Permiso de facturación actualizado"
+  },
+  "works": {
+    "title": "Trabajos",
+    "add": "Registrar trabajo",
+    "work": "Trabajo",
+    "registeredBy": "Registrado por",
+    "empty": "No hay trabajos registrados",
+    "noResults": "No hay trabajos que coincidan con los filtros"
+  },
+  "workDialog": {
+    "title": "Registrar trabajo",
+    "client": "Cliente",
+    "searchClient": "Buscar cliente...",
+    "clientRequired": "Seleccioná un cliente",
+    "workTitle": "Trabajo (título)",
+    "description": "Descripción",
+    "required": "La descripción es obligatoria",
+    "saveError": "No se pudo guardar el trabajo",
+    "saving": "Guardando...",
+    "save": "Guardar",
+    "editTitle": "Editar trabajo"
   }
 }

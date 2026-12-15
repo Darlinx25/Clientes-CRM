@@ -31,6 +31,11 @@ func TestMigrationsApplyAndRollback(t *testing.T) {
 	assertRowExists(t, dbPath, "SELECT COUNT(*) FROM company_types WHERE name = 'Exonerado'", 1)
 	assertRowExists(t, dbPath, "SELECT COUNT(*) FROM pragma_table_info('notes') WHERE name = 'billing_status'", 1)
 	assertRowExists(t, dbPath, "SELECT COUNT(*) FROM pragma_table_info('users') WHERE name = 'can_manage_note_billing'", 1)
+	assertRowExists(t, dbPath, "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='work_items'", 1)
+
+	// Roll back 000041 (work_items table).
+	require.NoError(t, MigrateDown(dbPath))
+	assertRowExists(t, dbPath, "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='work_items'", 0)
 
 	// Roll back 000040 (note billing status and user permission).
 	require.NoError(t, MigrateDown(dbPath))

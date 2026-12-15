@@ -308,7 +308,7 @@ const TimelinePage: React.FC = () => {
                             {formatDate(note.date)}
                           </Typography>
                         )}
-                        <NoteBillingChip note={note} config={billingConfig} onChanged={refetch} />
+                        <NoteBillingChip id={note.ID} billingStatus={note.billing_status} config={billingConfig} onChanged={() => refetch()} />
                       </Box>
                     </Box>
                     {isContactClickable && note.title && (

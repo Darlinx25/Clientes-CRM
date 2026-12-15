@@ -108,8 +108,8 @@ func TestUpgradeFixturesToLatestPreservesData(t *testing.T) {
 			if info.Dirty {
 				t.Fatal("upgraded database is dirty")
 			}
-			if !info.UpToDate || info.Current != 40 {
-				t.Fatalf("expected schema 40 up to date, got %+v", info)
+			if !info.UpToDate || info.Current != 41 {
+				t.Fatalf("expected schema 41 up to date, got %+v", info)
 			}
 
 			for _, table := range tables {
@@ -219,7 +219,7 @@ func TestNewDatabaseDoesNotNeedBackup(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !info.UpToDate || info.Current != 40 {
+	if !info.UpToDate || info.Current != 41 {
 		t.Fatalf("new database not at latest schema: %+v", info)
 	}
 	backups, err := filepath.Glob(filepath.Join(backupDir, "pre-upgrade-*.db"))

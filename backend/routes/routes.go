@@ -128,6 +128,7 @@ func RegisterRoutes(router *gin.Engine, cfg *config.Config, db *gorm.DB, oidcPro
 
 			// Note routes
 			protected.GET("/contacts/:id/notes", controllers.GetNotesForContact)
+			protected.GET("/contacts/:id/notes/export", controllers.ExportContactNotesXLSX)
 			protected.POST("/contacts/:id/notes", middleware.ValidateJSONMiddleware(&models.NoteInput{}), controllers.CreateNote)
 			protected.GET("/notes/:id", controllers.GetNote)
 			protected.GET("/notes", controllers.GetAllNotes)
@@ -136,6 +137,17 @@ func RegisterRoutes(router *gin.Engine, cfg *config.Config, db *gorm.DB, oidcPro
 			protected.PUT("/notes/:id", middleware.ValidateJSONMiddleware(&models.NoteInput{}), controllers.UpdateNote)
 			protected.PATCH("/notes/:id/billing-status", middleware.ValidateJSONMiddleware(&models.NoteBillingStatusInput{}), controllers.UpdateNoteBillingStatus)
 			protected.DELETE("/notes/:id", controllers.DeleteNote)
+
+			// Work item routes (one-off jobs per client)
+			protected.GET("/works", controllers.GetAllWorkItems)
+			protected.GET("/works/export", controllers.ExportWorkItemsXLSX)
+			protected.POST("/works", middleware.ValidateJSONMiddleware(&models.WorkInput{}), controllers.CreateWorkItem)
+			protected.GET("/works/:id", controllers.GetWorkItem)
+			protected.PUT("/works/:id", middleware.ValidateJSONMiddleware(&models.WorkInput{}), controllers.UpdateWorkItem)
+			protected.PATCH("/works/:id/billing-status", middleware.ValidateJSONMiddleware(&models.NoteBillingStatusInput{}), controllers.UpdateWorkItemBillingStatus)
+			protected.DELETE("/works/:id", controllers.DeleteWorkItem)
+			protected.GET("/contacts/:id/works", controllers.GetWorksForContact)
+			protected.GET("/contacts/:id/works/export", controllers.ExportContactWorkItemsXLSX)
 
 			// Activity routes
 			protected.GET("/contacts/:id/activities", controllers.GetActivitiesForContact)

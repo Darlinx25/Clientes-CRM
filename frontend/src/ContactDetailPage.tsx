@@ -15,8 +15,14 @@ import { resolveEnabledFields, ContactFieldKey } from './contactFields';
 import {
   getContactNotes,
   getDeletedContactNotes,
+  exportContactNotesXLSX,
   Note
 } from './api/notes';
+import { getContactWorks, createWork, deleteWork, updateWork, exportContactWorksXLSX, WorkItem } from './api/works';
+import WorksTable from './components/WorksTable';
+import AddWorkDialog from './components/AddWorkDialog';
+import EditWorkDialog from './components/EditWorkDialog';
+import NotesFilterBar from './components/NotesFilterBar';
 import { useDebouncedValue } from './hooks/useDebounce';
 import {
   Box,
@@ -27,8 +33,13 @@ import {
   Dialog,
   DialogTitle,
   DialogContent,
-  DialogActions
+  DialogActions,
+  Tabs,
+  Tab,
+  Paper,
+  Pagination
 } from '@mui/material';
+import DownloadIcon from '@mui/icons-material/Download';
 import { ContactDetailHeaderSkeleton, TimelineSkeleton } from './components/LoadingSkeletons';
 import AddNoteDialog from './components/AddNoteDialog';
 import EditTimelineItemDialog from './components/EditTimelineItemDialog';
@@ -84,6 +95,20 @@ export default function ContactDetailPage() {
   const [archiveDialogOpen, setArchiveDialogOpen] = useState(false);
   const [deletedNotes, setDeletedNotes] = useState<Note[]>([]);
   const [deletedNotesDialogOpen, setDeletedNotesDialogOpen] = useState(false);
+  const [tab, setTab] = useState(0);
+  const [works, setWorks] = useState<WorkItem[]>([]);
+  const [worksPage, setWorksPage] = useState(1);
+  const [worksTotal, setWorksTotal] = useState(0);
+  const [worksLimit, setWorksLimit] = useState(10);
+  const [worksSearchInput, setWorksSearchInput] = useState('');
+  const worksSearch = useDebouncedValue(worksSearchInput, 400);
+  const [worksFromDate, setWorksFromDate] = useState('');
+  const [worksToDate, setWorksToDate] = useState('');
+  const [worksVersion, setWorksVersion] = useState(0);
+  const [workDialogOpen, setWorkDialogOpen] = useState(false);
+  const [editingWork, setEditingWork] = useState<WorkItem | null>(null);
+  const [exportingNotes, setExportingNotes] = useState(false);
+  const [exportingWorks, setExportingWorks] = useState(false);
   
   // Profile editing state
   const [editingProfile, setEditingProfile] = useState(false);
@@ -171,8 +196,6 @@ export default function ContactDetailPage() {
         setNotes(list);
         setNotesTotal(data.total ?? list.length);
         setNotesLimit(data.limit ?? NOTES_PER_PAGE);
-        // If the current page came back empty (a filter narrowed the results or
-        // the last item of this page was deleted), step back one page.
         if (notesPage > 1 && list.length === 0) {
           setNotesPage(p => Math.max(1, p - 1));
         }
@@ -188,27 +211,34 @@ export default function ContactDetailPage() {
     };
   }, [id, notesPage, notesSearch, notesFromDate, notesToDate, notesVersion]);
 
-  const handleNotesSearchChange = (value: string) => {
-    setNotesSearchInput(value);
-    setNotesPage(1);
-  };
+  useEffect(() => {
+    if (!id) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const data = await getContactWorks(id, { page: worksPage, limit: 10, search: worksSearch.trim() || undefined, fromDate: worksFromDate || undefined, toDate: worksToDate || undefined });
+        if (cancelled) return;
+        const list = data.works || [];
+        setWorks(list);
+        setWorksTotal(data.total ?? list.length);
+        setWorksLimit(data.limit ?? 10);
+        if (worksPage > 1 && list.length === 0) setWorksPage(p => Math.max(1, p - 1));
+      } catch (err) {
+        if (!cancelled) handleFetchError(err, 'refreshing works');
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [id, worksPage, worksSearch, worksFromDate, worksToDate, worksVersion]);
 
-  const handleNotesFromDateChange = (value: string) => {
-    setNotesFromDate(value);
-    setNotesPage(1);
-  };
-
-  const handleNotesToDateChange = (value: string) => {
-    setNotesToDate(value);
-    setNotesPage(1);
-  };
-
-  const handleNotesPageChange = (_: ChangeEvent<unknown>, value: number) => {
-    setNotesPage(value);
-  };
+  const handleNotesSearchChange = (value: string) => { setNotesSearchInput(value); setNotesPage(1); };
+  const handleNotesFromDateChange = (value: string) => { setNotesFromDate(value); setNotesPage(1); };
+  const handleNotesToDateChange = (value: string) => { setNotesToDate(value); setNotesPage(1); };
+  const handleNotesPageChange = (_: ChangeEvent<unknown>, value: number) => { setNotesPage(value); };
 
   const notesHasFilters = notesSearchInput.trim().length > 0 || !!notesFromDate || !!notesToDate;
   const notesTotalPages = Math.max(1, Math.ceil((notesTotal || 0) / (notesLimit || NOTES_PER_PAGE)));
+  const worksHasFilters = worksSearchInput.trim().length > 0 || !!worksFromDate || !!worksToDate;
+  const worksTotalPages = Math.max(1, Math.ceil((worksTotal || 0) / (worksLimit || 10)));
 
   const validateBirthday = (value: string): boolean => {
     if (!value || value.trim() === '') return true;
@@ -497,27 +527,80 @@ export default function ContactDetailPage() {
           onCompaniesChange={handleCompaniesChange}
         />
 
-        {/* Timeline */}
+        {/* Timeline / Works */}
         <Card sx={{ flex: 1 }}>
           <CardContent sx={{ py: 1.5 }}>
-            <ContactTimeline
-              notes={notes}
-              onEditNote={handleStartEditNote}
-              search={notesSearchInput}
-              onSearchChange={handleNotesSearchChange}
-              fromDate={notesFromDate}
-              toDate={notesToDate}
-              onFromDateChange={handleNotesFromDateChange}
-              onToDateChange={handleNotesToDateChange}
-              hasFilters={notesHasFilters}
-              page={notesPage}
-              totalPages={notesTotalPages}
-              onPageChange={handleNotesPageChange}
-              onAddNote={() => setNoteDialogOpen(true)}
-              onViewDeleted={handleOpenDeletedNotes}
-              billingConfig={billingConfig}
-              onBillingChanged={refreshNotesAndActivities}
-            />
+            <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+              <Tabs value={tab} onChange={(_, v) => setTab(v)}>
+                <Tab label={t('contactDetail.notesTab', 'Notas')} />
+                <Tab label={t('contactDetail.worksTab', 'Trabajos')} />
+              </Tabs>
+              <Button size="small" variant="outlined" startIcon={<DownloadIcon />} disabled={tab === 0 ? exportingNotes : exportingWorks}
+                onClick={async () => {
+                  if (!id) return;
+                  try {
+                    if (tab === 0) {
+                      setExportingNotes(true);
+                      await exportContactNotesXLSX(id, { search: notesSearch.trim() || undefined, fromDate: notesFromDate || undefined, toDate: notesToDate || undefined });
+                    } else {
+                      setExportingWorks(true);
+                      await exportContactWorksXLSX(id, { search: worksSearch.trim() || undefined, fromDate: worksFromDate || undefined, toDate: worksToDate || undefined });
+                    }
+                  } catch (err) {
+                    handleFetchError(err, 'exporting client data');
+                  } finally { setExportingNotes(false); setExportingWorks(false); }
+                }}>
+                {(tab === 0 ? exportingNotes : exportingWorks) ? t('timelinePage.exporting', 'Exportando...') : t('timelinePage.exportExcel', 'Exportar Excel')}
+              </Button>
+            </Box>
+
+            {tab === 0 && (
+              <ContactTimeline
+                notes={notes}
+                onEditNote={handleStartEditNote}
+                search={notesSearchInput}
+                onSearchChange={handleNotesSearchChange}
+                fromDate={notesFromDate}
+                toDate={notesToDate}
+                onFromDateChange={handleNotesFromDateChange}
+                onToDateChange={handleNotesToDateChange}
+                hasFilters={notesHasFilters}
+                page={notesPage}
+                totalPages={notesTotalPages}
+                onPageChange={handleNotesPageChange}
+                onAddNote={() => setNoteDialogOpen(true)}
+                onViewDeleted={handleOpenDeletedNotes}
+                billingConfig={billingConfig}
+                onBillingChanged={refreshNotesAndActivities}
+              />
+            )}
+
+            {tab === 1 && (
+              <Box>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5, gap: 1, flexWrap: 'wrap' }}>
+                  <Typography variant="h6" sx={{ fontWeight: 600 }}>{t('works.title', 'Trabajos')}</Typography>
+                  <Button size="small" variant="outlined" onClick={() => setWorkDialogOpen(true)}>{t('works.add', 'Registrar trabajo')}</Button>
+                </Box>
+                <Box sx={{ mb: 1.5 }}>
+                  <NotesFilterBar
+                    search={worksSearchInput}
+                    onSearchChange={(v) => { setWorksSearchInput(v); setWorksPage(1); }}
+                    fromDate={worksFromDate}
+                    toDate={worksToDate}
+                    onFromDateChange={(v) => { setWorksFromDate(v); setWorksPage(1); }}
+                    onToDateChange={(v) => { setWorksToDate(v); setWorksPage(1); }}
+                  />
+                </Box>
+                {works.length === 0 ? (
+                  <Paper sx={{ p: 2, textAlign: 'center' }} variant="outlined"><Typography color="text.secondary">{worksHasFilters ? t('works.noResults', 'No hay trabajos que coincidan con los filtros') : t('works.empty', 'No hay trabajos registrados')}</Typography></Paper>
+                ) : (
+                  <WorksTable works={works} billingConfig={billingConfig} onBillingChanged={() => setWorksVersion(v => v + 1)}
+                    onEdit={(w) => setEditingWork(w)}
+                    onDelete={async (w) => { try { await deleteWork(w.ID); setWorksVersion(v => v + 1); } catch (err) { handleFetchError(err, 'deleting work'); } }} showClient={false} />
+                )}
+                {worksTotalPages > 1 && <Box sx={{ display: 'flex', justifyContent: 'center', mt: 2 }}><Pagination count={worksTotalPages} page={worksPage} onChange={(_, v) => setWorksPage(v)} size="small" /></Box>}
+              </Box>
+            )}
           </CardContent>
         </Card>
       </Box>
@@ -527,6 +610,18 @@ export default function ContactDetailPage() {
         open={noteDialogOpen}
         onClose={() => setNoteDialogOpen(false)}
         onSave={handleSaveNote}
+      />
+      <AddWorkDialog
+        open={workDialogOpen}
+        onClose={() => setWorkDialogOpen(false)}
+        fixedContact={contact}
+        onSave={async (data) => { await createWork(data); setWorkDialogOpen(false); setWorksVersion(v => v + 1); }}
+      />
+      <EditWorkDialog
+        open={!!editingWork}
+        work={editingWork}
+        onClose={() => setEditingWork(null)}
+        onSave={async (data) => { if (editingWork) await updateWork(editingWork.ID, data); setEditingWork(null); setWorksVersion(v => v + 1); }}
       />
 
       {editingNote && (

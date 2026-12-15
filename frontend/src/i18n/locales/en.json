@@ -17,7 +17,8 @@
     "users": "Users",
     "apiTokens": "API Tokens",
     "integrations": "Integrations",
-    "data": "Data"
+    "data": "Data",
+    "works": "Jobs"
   },
   "dashboard": {
     "welcome": "Welcome to Meerkat CRM Dashboard",
@@ -291,7 +292,9 @@
     "archive": "Archive",
     "unarchive": "Unarchive",
     "archivedBadge": "Archived",
-    "archiveConfirmation": "Are you sure you want to archive this contact? All reminders will be deleted. You can unarchive later, but reminders won't be restored."
+    "archiveConfirmation": "Are you sure you want to archive this contact? All reminders will be deleted. You can unarchive later, but reminders won't be restored.",
+    "notesTab": "Notes",
+    "worksTab": "Jobs"
   },
   "noteDialog": {
     "title": "Add Note",
@@ -993,5 +996,26 @@
     "exportExcel": "Export to Excel",
     "exporting": "Exporting...",
     "exportError": "Failed to export notes"
+  },
+  "works": {
+    "title": "Jobs",
+    "add": "Log job",
+    "work": "Job",
+    "registeredBy": "Registered by",
+    "empty": "No jobs recorded",
+    "noResults": "No jobs match the filters"
+  },
+  "workDialog": {
+    "title": "Log job",
+    "client": "Client",
+    "searchClient": "Search client...",
+    "clientRequired": "Select a client",
+    "workTitle": "Job (title)",
+    "description": "Description",
+    "required": "Description is required",
+    "saveError": "Could not save job",
+    "saving": "Saving...",
+    "save": "Save",
+    "editTitle": "Edit job"
   }
 }

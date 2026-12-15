@@ -1,7 +1,6 @@
 import { useState, MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box, Button, Chip, MenuItem, Popover, Stack } from '@mui/material';
-import type { Note } from '../api/notes';
 import {
   NoteBillingConfig,
   NoteBillingStatus,
@@ -12,21 +11,23 @@ import { isAdmin, decodeToken } from '../auth';
 const STATUSES: NoteBillingStatus[] = ['pending', 'not_invoiced', 'invoiced'];
 
 interface NoteBillingChipProps {
-  note: Note;
+  id: number;
+  billingStatus?: string;
   config: NoteBillingConfig;
-  onChanged: (note: Note) => void;
+  onChanged: (status: NoteBillingStatus) => void;
   align?: 'left' | 'right';
+  onSaveStatus?: (id: number, status: NoteBillingStatus) => Promise<void>;
 }
 
 // Compact billing label. Editing uses a small anchored popover: picking an
 // option only selects it, and the change is saved with "Guardar" to avoid
 // accidental one-click changes.
-export default function NoteBillingChip({ note, config, onChanged, align = 'right' }: NoteBillingChipProps) {
+export default function NoteBillingChip({ id, billingStatus, config, onChanged, align = 'right', onSaveStatus }: NoteBillingChipProps) {
   const { t } = useTranslation();
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const [pending, setPending] = useState<NoteBillingStatus>('pending');
   const [saving, setSaving] = useState(false);
-  const status = (note.billing_status || 'pending') as NoteBillingStatus;
+  const status = (billingStatus || 'pending') as NoteBillingStatus;
   const option = config[status] || config.pending;
   const canEdit = isAdmin() || (decodeToken()?.can_manage_note_billing ?? false);
   const justifyContent = align === 'right' ? 'flex-end' : 'flex-start';
@@ -59,8 +60,12 @@ export default function NoteBillingChip({ note, config, onChanged, align = 'righ
     }
     setSaving(true);
     try {
-      await updateNoteBillingStatus(note.ID, pending);
-      onChanged({ ...note, billing_status: pending });
+      if (onSaveStatus) {
+        await onSaveStatus(id, pending);
+      } else {
+        await updateNoteBillingStatus(id, pending);
+      }
+      onChanged(pending);
       setAnchorEl(null);
     } finally {
       setSaving(false);

@@ -364,45 +364,8 @@ func GetAllNotes(c *gin.Context) {
 
 // ExportNotesXLSX exports filtered notes as a compact Excel list. It uses the
 // same filters as GetAllNotes but returns all matching rows (no pagination).
-func ExportNotesXLSX(c *gin.Context) {
+func notesXLSX(c *gin.Context, notes []models.Note, filenamePrefix string) {
 	db := c.MustGet("db").(*gorm.DB)
-	userID, ok := currentUserID(c)
-	if !ok {
-		return
-	}
-
-	search := strings.ToLower(strings.TrimSpace(c.Query("search")))
-	fromDateStr := c.Query("fromDate")
-	toDateStr := c.Query("toDate")
-
-	baseQuery := db.Model(&models.Note{}).Where("notes.user_id = ?", userID)
-	if fromDateStr != "" {
-		if fromDate, err := time.Parse("2006-01-02", fromDateStr); err == nil {
-			baseQuery = baseQuery.Where("notes.date >= ?", fromDate)
-		}
-	}
-	if toDateStr != "" {
-		if toDate, err := time.Parse("2006-01-02", toDateStr); err == nil {
-			toDate = toDate.AddDate(0, 0, 1)
-			baseQuery = baseQuery.Where("notes.date < ?", toDate)
-		}
-	}
-	if search != "" {
-		like := "%" + foldTerm(search) + "%"
-		baseQuery = baseQuery.
-			Joins("LEFT JOIN contacts ON contacts.id = notes.contact_id").
-			Where("("+accentFoldExpr("notes.title")+" LIKE ? OR "+accentFoldExpr("notes.content")+" LIKE ? OR "+accentFoldExpr("contacts.firstname")+" LIKE ? OR "+accentFoldExpr("contacts.lastname")+" LIKE ? OR "+accentFoldExpr("(contacts.firstname || ' ' || contacts.lastname)")+" LIKE ? OR "+accentFoldExpr("(contacts.lastname || ' ' || contacts.firstname)")+" LIKE ?)", like, like, like, like, like, like)
-	}
-
-	var notes []models.Note
-	if err := baseQuery.Session(&gorm.Session{}).
-		Preload("Contact", func(db *gorm.DB) *gorm.DB { return db.Where("user_id = ?", userID) }).
-		Order("notes.date DESC, notes.id DESC").
-		Find(&notes).Error; err != nil {
-		apperrors.AbortWithError(c, apperrors.ErrDatabase("Failed to retrieve notes").WithError(err))
-		return
-	}
-
 	cfg, err := services.GetNoteBillingConfig(db)
 	if err != nil {
 		apperrors.AbortWithError(c, apperrors.ErrDatabase("Failed to load note billing settings").WithError(err))
@@ -465,10 +428,98 @@ func ExportNotesXLSX(c *gin.Context) {
 	}
 	_ = f.Close()
 
-	filename := fmt.Sprintf("notas-%s.xlsx", time.Now().Format("2006-01-02"))
+	filename := fmt.Sprintf("%s-%s.xlsx", filenamePrefix, time.Now().Format("2006-01-02"))
 	c.Header("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
 	c.Header("Content-Disposition", fmt.Sprintf("attachment; filename=\"%s\"", filename))
 	c.Data(http.StatusOK, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", buf.Bytes())
+}
+
+func ExportNotesXLSX(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+	userID, ok := currentUserID(c)
+	if !ok {
+		return
+	}
+
+	search := strings.ToLower(strings.TrimSpace(c.Query("search")))
+	fromDateStr := c.Query("fromDate")
+	toDateStr := c.Query("toDate")
+
+	baseQuery := db.Model(&models.Note{}).Where("notes.user_id = ?", userID)
+	if fromDateStr != "" {
+		if fromDate, err := time.Parse("2006-01-02", fromDateStr); err == nil {
+			baseQuery = baseQuery.Where("notes.date >= ?", fromDate)
+		}
+	}
+	if toDateStr != "" {
+		if toDate, err := time.Parse("2006-01-02", toDateStr); err == nil {
+			toDate = toDate.AddDate(0, 0, 1)
+			baseQuery = baseQuery.Where("notes.date < ?", toDate)
+		}
+	}
+	if search != "" {
+		like := "%" + foldTerm(search) + "%"
+		baseQuery = baseQuery.
+			Joins("LEFT JOIN contacts ON contacts.id = notes.contact_id").
+			Where("("+accentFoldExpr("notes.title")+" LIKE ? OR "+accentFoldExpr("notes.content")+" LIKE ? OR "+accentFoldExpr("contacts.firstname")+" LIKE ? OR "+accentFoldExpr("contacts.lastname")+" LIKE ? OR "+accentFoldExpr("(contacts.firstname || ' ' || contacts.lastname)")+" LIKE ? OR "+accentFoldExpr("(contacts.lastname || ' ' || contacts.firstname)")+" LIKE ?)", like, like, like, like, like, like)
+	}
+
+	var notes []models.Note
+	if err := baseQuery.Session(&gorm.Session{}).
+		Preload("Contact", func(db *gorm.DB) *gorm.DB { return db.Where("user_id = ?", userID) }).
+		Order("notes.date DESC, notes.id DESC").
+		Find(&notes).Error; err != nil {
+		apperrors.AbortWithError(c, apperrors.ErrDatabase("Failed to retrieve notes").WithError(err))
+		return
+	}
+
+	notesXLSX(c, notes, "notas")
+}
+
+func ExportContactNotesXLSX(c *gin.Context) {
+	db := c.MustGet("db").(*gorm.DB)
+	userID, ok := currentUserID(c)
+	if !ok {
+		return
+	}
+	contactID := c.Param("id")
+	var contact models.Contact
+	if err := db.Where("user_id = ?", userID).First(&contact, contactID).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			apperrors.AbortWithError(c, apperrors.ErrNotFound("Contact").WithDetails("id", contactID))
+		} else {
+			apperrors.AbortWithError(c, apperrors.ErrDatabase("Failed to retrieve contact").WithError(err))
+		}
+		return
+	}
+	search := strings.ToLower(strings.TrimSpace(c.Query("search")))
+	fromDateStr := c.Query("fromDate")
+	toDateStr := c.Query("toDate")
+	baseQuery := db.Model(&models.Note{}).Where("notes.user_id = ? AND notes.contact_id = ?", userID, contact.ID)
+	if fromDateStr != "" {
+		if fromDate, err := time.Parse("2006-01-02", fromDateStr); err == nil {
+			baseQuery = baseQuery.Where("notes.date >= ?", fromDate)
+		}
+	}
+	if toDateStr != "" {
+		if toDate, err := time.Parse("2006-01-02", toDateStr); err == nil {
+			toDate = toDate.AddDate(0, 0, 1)
+			baseQuery = baseQuery.Where("notes.date < ?", toDate)
+		}
+	}
+	if search != "" {
+		like := "%" + foldTerm(search) + "%"
+		baseQuery = baseQuery.Where("("+accentFoldExpr("notes.title")+" LIKE ? OR "+accentFoldExpr("notes.content")+" LIKE ?)", like, like)
+	}
+	var notes []models.Note
+	if err := baseQuery.Session(&gorm.Session{}).
+		Preload("Contact", func(db *gorm.DB) *gorm.DB { return db.Where("user_id = ?", userID) }).
+		Order("notes.date DESC, notes.id DESC").
+		Find(&notes).Error; err != nil {
+		apperrors.AbortWithError(c, apperrors.ErrDatabase("Failed to retrieve notes").WithError(err))
+		return
+	}
+	notesXLSX(c, notes, "notas-cliente")
 }
 
 func UpdateNote(c *gin.Context) {

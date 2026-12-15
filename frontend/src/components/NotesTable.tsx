@@ -102,9 +102,10 @@ export default function NotesTable({ notes, billingConfig, onBillingChanged }: N
                   </TableCell>
                   <TableCell>
                     <NoteBillingChip
-                      note={note}
+                      id={note.ID}
+                      billingStatus={note.billing_status}
                       config={billingConfig}
-                      onChanged={onBillingChanged}
+                      onChanged={(status) => onBillingChanged({ ...note, billing_status: status })}
                       align="left"
                     />
                   </TableCell>

@@ -2,6 +2,7 @@ import { useState, useEffect, Suspense, useMemo } from 'react';
 import ContactsPage from './ContactsPage';
 import ContactDetailPage from './ContactDetailPage';
 import TimelinePage from './TimelinePage';
+import WorksPage from './WorksPage';
 import SettingsPage from './SettingsPage';
 import AdminPage from './AdminPage';
 import LoginPage from './LoginPage';
@@ -19,6 +20,7 @@ import {
 } from '@mui/material';
 import ContactsIcon from '@mui/icons-material/Contacts';
 import TimelineIcon from '@mui/icons-material/Timeline';
+import WorkIcon from '@mui/icons-material/WorkOutline';
 import SettingsIcon from '@mui/icons-material/Settings';
 import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
 import LogoutIcon from '@mui/icons-material/Logout';
@@ -47,8 +49,9 @@ function AppContent({ token, setToken }: { token: string | null; setToken: (toke
 
   // eslint-disable-next-line react-hooks/exhaustive-deps -- token changes trigger admin status recalculation
   const mainNavItems = useMemo(() => [
-    { text: t('nav.contacts'), icon: <ContactsIcon />, path: '/contacts' },
     { text: t('nav.timeline'), icon: <TimelineIcon />, path: '/timeline' },
+    { text: t('nav.works', 'Trabajos'), icon: <WorkIcon />, path: '/works' },
+    { text: t('nav.contacts'), icon: <ContactsIcon />, path: '/contacts' },
   ], [t]);
 
   // Check if current path matches the nav item (handle exact match for "/" and prefix match for others)
@@ -165,14 +168,15 @@ function AppContent({ token, setToken }: { token: string | null; setToken: (toke
           <Route path="/contacts" element={<Suspense fallback={<Box display="flex" justifyContent="center" mt={4}><CircularProgress /></Box>}><ContactsPage /></Suspense>} />
           <Route path="/contacts/:id" element={<Suspense fallback={<Box display="flex" justifyContent="center" mt={4}><CircularProgress /></Box>}><ContactDetailPage /></Suspense>} />
           <Route path="/timeline" element={<Suspense fallback={<Box display="flex" justifyContent="center" mt={4}><CircularProgress /></Box>}><TimelinePage /></Suspense>} />
+          <Route path="/works" element={<Suspense fallback={<Box display="flex" justifyContent="center" mt={4}><CircularProgress /></Box>}><WorksPage /></Suspense>} />
           <Route path="/settings" element={<Suspense fallback={<Box display="flex" justifyContent="center" mt={4}><CircularProgress /></Box>}><SettingsPage /></Suspense>} />
           {admin && (
             <Route path="/admin" element={<Suspense fallback={<Box display="flex" justifyContent="center" mt={4}><CircularProgress /></Box>}><AdminPage /></Suspense>} />
           )}
-          <Route path="/" element={<Navigate to="/contacts" replace />} />
-          <Route path="/login" element={<Navigate to="/contacts" replace />} />
-          <Route path="/register" element={<Navigate to="/contacts" replace />} />
-          <Route path="*" element={<Navigate to="/contacts" replace />} />
+          <Route path="/" element={<Navigate to="/timeline" replace />} />
+          <Route path="/login" element={<Navigate to="/timeline" replace />} />
+          <Route path="/register" element={<Navigate to="/timeline" replace />} />
+          <Route path="*" element={<Navigate to="/timeline" replace />} />
         </Routes>
       </Box>
     </>

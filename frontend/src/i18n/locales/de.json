@@ -16,7 +16,8 @@
     "users": "Benutzer",
     "apiTokens": "API-Tokens",
     "integrations": "Integration",
-    "data": "Daten"
+    "data": "Daten",
+    "works": "Aufträge"
   },
   "dashboard": {
     "welcome": "Willkommen zum Meerkat CRM Dashboard",
@@ -289,7 +290,9 @@
     "archive": "Archivieren",
     "unarchive": "Wiederherstellen",
     "archivedBadge": "Archiviert",
-    "archiveConfirmation": "Möchten Sie diesen Kontakt wirklich archivieren? Alle Erinnerungen werden gelöscht. Sie können den Kontakt später wiederherstellen, aber die Erinnerungen werden nicht wiederhergestellt."
+    "archiveConfirmation": "Möchten Sie diesen Kontakt wirklich archivieren? Alle Erinnerungen werden gelöscht. Sie können den Kontakt später wiederherstellen, aber die Erinnerungen werden nicht wiederhergestellt.",
+    "notesTab": "Notizen",
+    "worksTab": "Aufträge"
   },
   "noteDialog": {
     "title": "Notiz hinzufügen",
@@ -910,5 +913,26 @@
     "exportExcel": "Nach Excel exportieren",
     "exporting": "Exportiere...",
     "exportError": "Fehler beim Exportieren der Notizen"
+  },
+  "works": {
+    "title": "Aufträge",
+    "add": "Auftrag erfassen",
+    "work": "Auftrag",
+    "registeredBy": "Erfasst von",
+    "empty": "Keine Aufträge erfasst",
+    "noResults": "Keine Aufträge passen zu den Filtern"
+  },
+  "workDialog": {
+    "title": "Auftrag erfassen",
+    "client": "Kunde",
+    "searchClient": "Kunde suchen...",
+    "clientRequired": "Kunde auswählen",
+    "workTitle": "Auftrag (Titel)",
+    "description": "Beschreibung",
+    "required": "Beschreibung ist erforderlich",
+    "saveError": "Auftrag konnte nicht gespeichert werden",
+    "saving": "Speichern...",
+    "save": "Speichern",
+    "editTitle": "Auftrag bearbeiten"
   }
 }

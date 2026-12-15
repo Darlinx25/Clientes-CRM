@@ -156,7 +156,7 @@ export default function ContactTimeline({
                           </IconButton>
                         </Box>
                         {billingConfig && onBillingChanged && (
-                          <NoteBillingChip note={note} config={billingConfig} onChanged={onBillingChanged} />
+                          <NoteBillingChip id={note.ID} billingStatus={note.billing_status} config={billingConfig} onChanged={(status) => onBillingChanged({ ...note, billing_status: status })} />
                         )}
                         {note.author_name && (
                           <Typography variant="caption" color="text.disabled" sx={{ whiteSpace: 'nowrap' }}>
