@@ -51,10 +51,22 @@ make release-check       # full local gate before a release
 
 ## Working agreements
 
+- Before implementing a non-trivial feature or behavior/data change, create a
+  short spec in `docs/features/NNN-short-name.md` (objective, how, data/migration,
+  tests). Do not code until the user approves it. Update the same file when done
+  (`Hecho`) with result and tests run, or `Pausado` with what is missing/safe.
+  One implementation = one spec; split large work into small specs.
 - Inspect the relevant code before editing; follow existing patterns and keep
   changes focused.
 - Do not add comments unless they explain a non-obvious safety decision.
 - Do not add a dependency if the repository already has an equivalent.
+- The schema is defined only by SQL migrations in `backend/database/migrations/`.
+  Never use `gorm.AutoMigrate` in production/runtime code.
+- Every behavior/data change includes a new or updated test; fix bugs with a
+  regression test. A field/model change must be reviewed across all data paths:
+  migration, model, validation/API, UI/i18n, import/export, sync, and
+  backup/restore when applicable. Do not repurpose an existing field's meaning
+  or format without a compatible migration/backfill.
 - Backend tests must use temporary databases (`t.TempDir()` or `:memory:`).
   Never point a test at `data/meerkat.db`.
 - Frontend HTTP calls go through `frontend/src/api/client.ts`; do not hardcode
@@ -63,7 +75,9 @@ make release-check       # full local gate before a release
   `meerkat/version`; do not hardcode version strings.
 - Health is `/health`; it reports app version and schema state.
 - Photos are out of scope for upgrades and agent work unless explicitly
-  requested.
+  requested. Profile-photo files are still part of normal backups/restore.
+- Never log secrets, passwords, reset tokens, or request bodies that may
+  contain credentials. Treat customer data as sensitive.
 - Git: never commit, amend, push, or tag unless explicitly asked. Never commit
   `.env`, `data/`, `photos/`, databases, or build artifacts.
 
@@ -76,7 +90,12 @@ A change is complete only when:
 3. Migration safety checks pass when the schema changed.
 4. Upgrade tests still reach the latest schema without losing rows.
 5. User-facing behavior and docs match the code.
+6. Backup/restore impact was considered when the change touches stored data.
+7. The feature spec (if required) is updated to `Hecho` or `Pausado` with
+   outcome and tests run.
 
-See `docs/upgrades.md` for the database contract and
-`docs/agent-workflow.md` for OpenCode commands, skills, and permissions.
-Those documents are references; they are not loaded into every session.
+See `docs/upgrades.md` for the database contract, `docs/getting-started.md`
+(Backup/Restore) for operational recovery, `docs/features/README.md` for feature
+specs, and `docs/agent-workflow.md` for OpenCode commands, skills, and
+permissions. Those documents are references; they are not loaded into every
+session.

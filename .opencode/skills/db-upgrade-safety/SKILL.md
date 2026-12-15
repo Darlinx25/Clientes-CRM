@@ -12,8 +12,11 @@ empty database.
 ## Workflow
 
 1. Read `docs/upgrades.md` and the latest migrations before writing SQL.
+   For a non-trivial change, confirm a feature spec exists in `docs/features/`
+   and includes the data/migration impact (see `docs/data-change-checklist.md`).
 2. Never edit an existing file in `backend/database/migrations/`. Create the
-   next numbered pair (`0000NN_description.up.sql` and `.down.sql`).
+   next numbered pair (`0000NN_description.up.sql` and `.down.sql`). Never use
+   `gorm.AutoMigrate` in production/runtime code.
 3. Write SQL that works with existing rows: add columns with defaults or
    nullable values, backfill explicitly, then tighten constraints if needed.
 4. Do not drop or rename user data casually. If unavoidable, add
@@ -32,6 +35,9 @@ empty database.
    make migrations-lint
    make backend-test
    ```
+7. Review all data paths for the changed field (API, UI, import/export, sync,
+   backup/restore as applicable) and update tests/fixtures. Keep backup data
+   restorable.
 
 ## What the code already does
 
@@ -72,4 +78,7 @@ Never generate a fixture from `data/meerkat.db`.
 - Calling `migrate.Force` to get past a dirty state.
 - Editing a shipped migration or the lock file by hand.
 - Using `data/meerkat.db` for tests.
-- Backing up or migrating `photos/`; it is out of scope.
+- Using `gorm.AutoMigrate` to change production schema.
+- Changing a field's meaning/format without a compatible migration/backfill.
+- Backing up or migrating `photos/`; it is out of scope for upgrades (photos
+  are still part of normal backup/restore).

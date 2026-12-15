@@ -21,6 +21,8 @@ session keeps using the old configuration.
 - `backend/AGENTS.md`: migrations, startup, seeds and backend tests.
 - `frontend/AGENTS.md`: API client, i18n, MUI and frontend tests.
 - `docs/upgrades.md`: database upgrade contract, as reference.
+- `docs/features/README.md`: required spec-before-implementation workflow.
+- `docs/data-change-checklist.md`: checklist for field/data-shape changes.
 
 ## Commands
 
@@ -60,6 +62,17 @@ Use it before finishing a risky database change:
 
 Never use `data/meerkat.db` for tests. Use `t.TempDir()` or `:memory:`.
 
+## Feature spec workflow (required)
+
+1. Before a non-trivial change, create `docs/features/NNN-short-name.md` from
+   the template (objective, how, data/migration, tests).
+2. Get user approval before coding.
+3. Implement one spec at a time; update the spec if the plan changes.
+4. On finish, mark it `Hecho` with outcome and tests run; if paused, mark
+   `Pausado` with what is missing and what is safe/unsafe.
+
+See `docs/features/README.md` and `docs/data-change-checklist.md`.
+
 ## Recommended loop
 
 ```bash
@@ -73,3 +86,5 @@ make release-check        # before a release
 
 If a safety check fails, fix the cause. Do not relax fixtures, delete
 snapshots, force a dirty migration, or edit a historical migration.
+For stored data, also confirm backup/restore impact (`docs/getting-started.md`
+and `docs/upgrades.md`).

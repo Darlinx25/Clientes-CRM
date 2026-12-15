@@ -59,4 +59,39 @@ To get started you need to register a user. The first user will automatically re
 
 ## Backup
 
-Make regular backups of your data by copying the database file in your data directory as well as the contents of the photo directory to a separate device.
+Back up both the SQLite database and the profile photos. A backup is only real
+after you have practiced restoring it.
+
+- **Database:** `DATA_PATH/meerkat.db` (the only source of truth for CRM data).
+- **Profile photos:** the contents of `PHOTOS_PATH` (`photos/`).
+- **Built-in backup zip:** the app can create `historial-YYYY-MM-DD_HHMMSS.zip`
+  containing `meerkat.db` and `photos/`. The automatic pre-upgrade snapshot
+  (`pre-upgrade-vNNN-to-vMMM-*.db`) contains **only the database**, not photos.
+
+Store copies on a separate device or location. Keep several recent backups.
+
+## Restore
+
+Use this for a broken PC, disk failure, or a bad manual change. Do not "fix" a
+production database with ad-hoc scripts before taking a copy.
+
+1. **Stop the app** (or the Docker container).
+2. **Preserve the current state** before touching it:
+   - copy `meerkat.db` to `meerkat.db.broken-YYYYMMDD` (or keep the whole
+     `data/` folder).
+3. **Restore the database**:
+   - from a backup zip: extract `meerkat.db` into `DATA_PATH/`;
+   - from a plain DB copy/snapshot: copy it to `DATA_PATH/meerkat.db`.
+4. **Restore photos** (if needed): copy the backed-up `photos/` contents back to
+   `PHOTOS_PATH/`.
+5. **Start the app** and verify: log in, open a few contacts/notes, and check
+   `/health` reports an up-to-date schema.
+6. Keep the `.broken` copy until you are confident the restored data is correct.
+
+If startup fails after an update with a *dirty schema* error, follow the
+recovery steps in [Upgrades](upgrades.md) and use the named pre-upgrade
+snapshot. That snapshot restores the database; restore photos separately if they
+were affected.
+
+**Rule:** test a restore periodically in a temporary folder or test machine. A
+backup that has never been restored is not a proven backup.
