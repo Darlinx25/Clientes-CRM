@@ -55,6 +55,8 @@ func RegisterRoutes(router *gin.Engine, cfg *config.Config, db *gorm.DB, oidcPro
 			protected.PATCH("/users/enabled-contact-fields", middleware.ValidateJSONMiddleware(&models.EnabledContactFieldsInput{}), controllers.UpdateEnabledContactFields)
 			protected.GET("/users/me", controllers.GetCurrentUser)
 			protected.GET("/note-billing-config", controllers.GetNoteBillingConfig)
+			// The default range is a global policy: everyone reads it, only admins change it.
+			protected.GET("/timeline-settings", controllers.GetTimelineSettings)
 
 			// Contact routes
 			protected.GET("/contacts", controllers.GetContacts)

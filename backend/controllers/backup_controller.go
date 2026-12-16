@@ -125,9 +125,11 @@ func UpdateNoteBillingConfig(c *gin.Context) {
 	c.JSON(http.StatusOK, saved)
 }
 
-// GetTimelineSettings returns the default date range used by the global timeline.
+// GetTimelineSettings returns the global default date range. It is readable by
+// every authenticated user; only admins can change it.
 //
-//	GET /api/v1/admin/timeline-settings (admin only)
+//	GET /api/v1/timeline-settings (authenticated)
+//	GET /api/v1/admin/timeline-settings (admin only, kept for compatibility)
 func GetTimelineSettings(c *gin.Context) {
 	db := c.MustGet("db").(*gorm.DB)
 	settings, err := services.GetTimelineSettings(db)

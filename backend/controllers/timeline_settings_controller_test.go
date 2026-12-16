@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"meerkat/middleware"
 	"meerkat/models"
+	"meerkat/services"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -57,6 +58,41 @@ func TestTimelineSettingsEndpointsRequireAdmin(t *testing.T) {
 	rec := httptest.NewRecorder()
 	router.ServeHTTP(rec, httptest.NewRequest("GET", "/admin/timeline-settings", nil))
 	assert.Equal(t, http.StatusForbidden, rec.Code)
+}
+
+func TestTimelineSettingsPublicReadIsGlobal(t *testing.T) {
+	db, router := setupRouter()
+	require.NoError(t, db.AutoMigrate(&models.AppSetting{}))
+	require.NoError(t, services.SaveTimelineSettings(db, models.TimelineSettings{Months: 5}))
+
+	router.GET("/timeline-settings", GetTimelineSettings)
+	adminGroup := router.Group("/admin")
+	adminGroup.Use(middleware.AdminMiddleware())
+	adminGroup.GET("/timeline-settings", GetTimelineSettings)
+	adminGroup.PUT("/timeline-settings", middleware.ValidateJSONMiddleware(&models.TimelineSettings{}), UpdateTimelineSettings)
+
+	// Regular users get the same value the admin configured.
+	var user models.User
+	db.First(&user)
+	assert.False(t, user.IsAdmin)
+
+	rec := httptest.NewRecorder()
+	router.ServeHTTP(rec, httptest.NewRequest("GET", "/timeline-settings", nil))
+	require.Equal(t, http.StatusOK, rec.Code)
+	var cfg models.TimelineSettings
+	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &cfg))
+	assert.Equal(t, 5, cfg.Months)
+
+	// Writing remains admin-only.
+	putReq, _ := http.NewRequest("PUT", "/admin/timeline-settings", bytes.NewBufferString(`{"months":9}`))
+	putReq.Header.Set("Content-Type", "application/json")
+	putRec := httptest.NewRecorder()
+	router.ServeHTTP(putRec, putReq)
+	assert.Equal(t, http.StatusForbidden, putRec.Code)
+
+	var saved models.AppSetting
+	require.NoError(t, db.Where("key = ?", "timeline_default_months").First(&saved).Error)
+	assert.Equal(t, "5", saved.Value)
 }
 
 func TestTimelineSettingsEndpointRejectsInvalidMonths(t *testing.T) {

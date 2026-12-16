@@ -18,9 +18,9 @@ describe('timeline settings API', () => {
     mockedFetch.mockResolvedValue(new Response(JSON.stringify({ months: 6 }), { status: 200 }));
   });
 
-  test('reads the admin setting', async () => {
+  test('reads the global setting with any authenticated session', async () => {
     expect(await getTimelineSettings()).toEqual({ months: 6 });
-    expect(mockedFetch).toHaveBeenCalledWith('/api/v1/admin/timeline-settings', {
+    expect(mockedFetch).toHaveBeenCalledWith('/api/v1/timeline-settings', {
       headers: { 'Content-Type': 'application/json' },
     });
   });

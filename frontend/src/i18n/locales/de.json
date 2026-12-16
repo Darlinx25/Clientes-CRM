@@ -831,7 +831,7 @@
   },
   "timelineSettings": {
     "title": "Zeitstrahl",
-    "description": "Standard-Zeitraum für die globale Timeline. Benutzer können ihn pro Besuch manuell ändern.",
+    "description": "Standard-Zeitraum für die globale Timeline und Aufträge aller Benutzer. Jeder Benutzer kann ihn pro Besuch manuell ändern.",
     "label": "Monate zurück",
     "help": "0 = kein Datumsfilter (alle Notizen anzeigen).",
     "invalid": "Die Monate müssen zwischen 0 und 60 liegen.",

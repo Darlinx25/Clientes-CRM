@@ -976,7 +976,7 @@
   },
   "timelineSettings": {
     "title": "Línea de tiempo",
-    "description": "Rango de fechas por defecto para la timeline global. El usuario puede cambiarlo manualmente en cada visita.",
+    "description": "Rango de fechas por defecto para la timeline global y Trabajos de todos los usuarios. Cada usuario puede cambiarlo manualmente en su visita.",
     "label": "Meses hacia atrás",
     "help": "0 = sin filtro de fecha (mostrar todas las notas).",
     "invalid": "Los meses deben estar entre 0 y 60.",

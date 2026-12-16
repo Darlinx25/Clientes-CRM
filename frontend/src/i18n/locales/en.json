@@ -914,7 +914,7 @@
   },
   "timelineSettings": {
     "title": "Timeline",
-    "description": "Default date range for the global timeline. Users can still change it manually on each visit.",
+    "description": "Default date range for the global timeline and Jobs for all users. Each user can still change it manually on each visit.",
     "label": "Months back",
     "help": "0 = no date filter (show all notes).",
     "invalid": "Months must be between 0 and 60.",
