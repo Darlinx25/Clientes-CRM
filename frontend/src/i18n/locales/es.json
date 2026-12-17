@@ -6,7 +6,7 @@
   },
   "nav": {
     "contacts": "Clientes",
-    "timeline": "Línea de Tiempo",
+    "timeline": "Trámites",
     "settings": "Configuración",
     "profile": "Perfil",
     "admin": "Administración",
@@ -25,7 +25,8 @@
     "yearsOld": "({{age}} años)",
     "birthdaysInfo": "Muestra los cumpleaños de al menos las próximas dos semanas, incluidos los cumpleaños de las relaciones vinculadas a tus clientes.",
     "remindersInfo": "Muestra todos los recordatorios pendientes hasta hoy incluido. Los recordatorios permanecerán visibles hasta que se marquen como completados.",
-    "stayInTouchInfo": "Muestra cinco clientes aleatorios para ayudarte a mantenerte conectado. La lista se actualiza en cada recarga de página."
+    "stayInTouchInfo": "Muestra cinco clientes aleatorios para ayudarte a mantenerte conectado. La lista se actualiza en cada recarga de página.",
+    "timeline": "Trámites"
   },
   "login": {
     "title": "Iniciar sesión",
@@ -267,17 +268,17 @@
     "howWeMet": "Cómo nos conocimos",
     "additionalInfo": "Información Adicional",
     "timeline": "Línea de Tiempo",
-    "noActivity": "Aún no hay notas ni actividades",
-    "note": "Nota",
+    "noActivity": "Sin trámites registrados",
+    "note": "Trámite",
     "noDescription": "Sin descripción",
-    "addNote": "Agregar Nota",
+    "addNote": "Registrar trámite",
     "addActivity": "Agregar Actividad",
     "edit": "Editar",
     "save": "Guardar",
     "cancel": "Cancelar",
     "delete": "Eliminar",
     "confirmDelete": "¿Estás seguro de que quieres eliminar este elemento?",
-    "editNote": "Editar Nota",
+    "editNote": "Editar trámite",
     "editActivity": "Editar Actividad",
     "circles": "Círculos",
     "addCircle": "Agregar Círculo",
@@ -300,16 +301,17 @@
     "archivedBadge": "Archivado",
     "archiveTitle": "Archivar cliente",
     "archiveConfirmation": "¿Estás seguro de que quieres archivar este cliente? Lo podrás desarchivar más tarde cuando quieras.",
-    "viewDeletedNotes": "Ver eliminadas",
-    "deletedNotes": "Notas eliminadas",
-    "noDeletedNotes": "No hay notas eliminadas",
-    "deletedAt": "Eliminada",
-    "notesTab": "Notas",
+    "viewDeletedNotes": "Ver eliminados",
+    "deletedNotes": "Trámites eliminados",
+    "noDeletedNotes": "No hay trámites eliminados",
+    "deletedAt": "Eliminado",
+    "notesTab": "Trámites",
     "worksTab": "Trabajos",
     "confirmDeleteWork": "¿Estás seguro de que quieres eliminar este trabajo? Se archivará.",
     "viewDeletedWorks": "Ver eliminados",
     "deletedWorks": "Trabajos eliminados",
-    "noDeletedWorks": "No hay trabajos eliminados"
+    "noDeletedWorks": "No hay trabajos eliminados",
+    "archivedNote": "Trámite archivado"
   },
   "noteEdited": {
     "edited": "Editada",
@@ -318,18 +320,18 @@
     "hideOriginal": "Ocultar original"
   },
   "noteDialog": {
-    "title": "Agregar Nota",
+    "title": "Registrar trámite",
     "noteTitle": "Título",
-    "content": "Contenido",
-    "contentPlaceholder": "Escribe tu nota aquí...",
+    "content": "Descripción",
+    "contentPlaceholder": "Escribe el trámite aquí...",
     "date": "Fecha",
     "cancel": "Cancelar",
     "save": "Guardar",
-    "required": "El contenido es obligatorio",
+    "required": "La descripción es obligatoria",
     "client": "Cliente",
     "searchClient": "Buscá por nombre del cliente...",
-    "clientRequired": "Elegí el cliente de la nota",
-    "saveError": "Error al guardar la nota"
+    "clientRequired": "Elegí el cliente del trámite",
+    "saveError": "Error al guardar el trámite"
   },
   "activityDialog": {
     "title": "Agregar Actividad",
@@ -360,24 +362,24 @@
     "allContactsInfo": "Esta página lista todas las actividades de todos los clientes."
   },
   "notes": {
-    "title": "Notas",
-    "search": "Buscar notas...",
-    "addNote": "Agregar Nota",
-    "noNotes": "No se encontraron notas",
-    "noResults": "Ninguna nota coincide con los filtros",
+    "title": "Trámites",
+    "search": "Buscar trámites...",
+    "addNote": "Registrar trámite",
+    "noNotes": "No se encontraron trámites",
+    "noResults": "Ningún trámite coincide con los filtros",
     "date": "Fecha",
     "fromDate": "Desde",
     "toDate": "Hasta",
-    "deleteConfirm": "Eliminar Nota",
-    "deleteMessage": "¿Estás seguro de que quieres eliminar esta nota? Esta acción no se puede deshacer.",
-    "unassignedInfo": "Esta página muestra solo las notas no asignadas que no forman parte de un cliente y pueden usarse como un diario."
+    "deleteConfirm": "Eliminar trámite",
+    "deleteMessage": "¿Estás seguro de que quieres eliminar este trámite? Esta acción no se puede deshacer.",
+    "unassignedInfo": "Esta página muestra solo los trámites no asignados que no forman parte de un cliente."
   },
   "timelinePage": {
-    "title": "Línea de Tiempo",
+    "title": "Trámites",
     "search": "Buscar por título, contenido o cliente...",
-    "addNote": "Agregar Nota",
-    "noNotes": "No hay notas aún. Agrega notas desde la ficha de cada cliente.",
-    "noResults": "Ninguna nota coincide con los filtros",
+    "addNote": "Registrar trámite",
+    "noNotes": "No hay trámites aún. Agrega trámites desde la ficha de cada cliente.",
+    "noResults": "Ningún trámite coincide con los filtros",
     "fromDate": "Desde",
     "toDate": "Hasta",
     "clearDates": "Limpiar fechas",
@@ -391,7 +393,7 @@
     "date": "Fecha",
     "exportExcel": "Exportar Excel",
     "exporting": "Exportando...",
-    "exportError": "Error al exportar notas"
+    "exportError": "Error al exportar trámites"
   },
   "reminders": {
     "title": "Recordatorios",
@@ -496,8 +498,8 @@
       "contacts": "Clientes",
       "archivedContacts": "Clientes archivados",
       "deletedContacts": "Clientes eliminados",
-      "notes": "Notas",
-      "deletedNotes": "Notas eliminadas",
+      "notes": "Trámites",
+      "deletedNotes": "Trámites eliminados",
       "activities": "Actividades",
       "reminders": "Recordatorios",
       "reminderCompletions": "Recordatorios completados",
@@ -533,6 +535,15 @@
         "backup": "Backup completo",
         "preUpgrade": "Pre-upgrade"
       }
+    },
+    "contactFields": {
+      "groups": {
+        "meerkat": "Trámites"
+      }
+    },
+    "backup": {
+      "exportAllNotes": "Exportar todos los trámites (CSV)",
+      "exportError": "Error al exportar los trámites"
     }
   },
   "settings": {
@@ -674,13 +685,13 @@
         "related": "Datos relacionados",
         "setAll": "Establecer todo a…",
         "activities": "{{count}} actividades",
-        "notes": "{{count}} notas",
+        "notes": "{{count}} trámites",
         "reminders": "{{count}} recordatorios",
         "relationships": "{{count}} relaciones"
       },
       "result": {
         "activities": "{{count}} actividades importadas",
-        "notes": "{{count}} notas importadas",
+        "notes": "{{count}} trámites importados",
         "reminders": "{{count}} recordatorios importados",
         "relationships": "{{count}} relaciones importadas",
         "relationshipsCollapsed": "{{count}} duplicados recíprocos omitidos (se muestran como relaciones entrantes)",
@@ -864,7 +875,7 @@
     }
   },
   "pages": {
-    "notes": "Página de Notas",
+    "notes": "Página de Trámites",
     "activities": "Página de Actividades",
     "reminders": "Página de Recordatorios"
   },
@@ -975,16 +986,16 @@
     }
   },
   "timelineSettings": {
-    "title": "Línea de tiempo",
-    "description": "Rango de fechas por defecto para la timeline global y Trabajos de todos los usuarios. Cada usuario puede cambiarlo manualmente en su visita.",
+    "title": "Trámites",
+    "description": "Rango de fechas por defecto para Trámites y Trabajos de todos los usuarios. Cada usuario puede cambiarlo manualmente en su visita.",
     "label": "Meses hacia atrás",
-    "help": "0 = sin filtro de fecha (mostrar todas las notas).",
+    "help": "0 = sin filtro de fecha (mostrar todos los trámites).",
     "invalid": "Los meses deben estar entre 0 y 60.",
     "save": "Guardar rango",
     "saving": "Guardando...",
     "saved": "Rango actualizado",
-    "loadError": "Error al cargar el rango de la timeline",
-    "saveError": "Error al guardar el rango de la timeline"
+    "loadError": "Error al cargar el rango de trámites",
+    "saveError": "Error al guardar el rango de trámites"
   },
   "noteBilling": {
     "title": "Etiquetas de facturación",

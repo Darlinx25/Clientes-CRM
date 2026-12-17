@@ -17,7 +17,8 @@
     "apiTokens": "API-Tokens",
     "integrations": "Integration",
     "data": "Daten",
-    "works": "Aufträge"
+    "works": "Aufträge",
+    "timeline": "Vorgänge"
   },
   "dashboard": {
     "welcome": "Willkommen zum Meerkat CRM Dashboard",
@@ -257,17 +258,17 @@
     "howWeMet": "Wie wir uns kennengelernt haben",
     "additionalInfo": "Zusätzliche Informationen",
     "timeline": "Zeitachse",
-    "noActivity": "Noch keine Notizen oder Aktivitäten",
-    "note": "Notiz",
+    "noActivity": "Noch keine Vorgänge",
+    "note": "Vorgang",
     "noDescription": "Keine Beschreibung",
-    "addNote": "Notiz hinzufügen",
+    "addNote": "Vorgang hinzufügen",
     "addActivity": "Aktivität hinzufügen",
     "edit": "Bearbeiten",
     "save": "Speichern",
     "cancel": "Abbrechen",
     "delete": "Löschen",
     "confirmDelete": "Möchten Sie dieses Element wirklich löschen?",
-    "editNote": "Notiz bearbeiten",
+    "editNote": "Vorgang bearbeiten",
     "editActivity": "Aktivität bearbeiten",
     "circles": "Kreise",
     "addCircle": "Kreis hinzufügen",
@@ -291,23 +292,26 @@
     "unarchive": "Wiederherstellen",
     "archivedBadge": "Archiviert",
     "archiveConfirmation": "Möchten Sie diesen Kontakt wirklich archivieren? Alle Erinnerungen werden gelöscht. Sie können den Kontakt später wiederherstellen, aber die Erinnerungen werden nicht wiederhergestellt.",
-    "notesTab": "Notizen",
+    "notesTab": "Vorgänge",
     "worksTab": "Aufträge",
     "confirmDeleteWork": "Möchten Sie diesen Auftrag wirklich löschen? Er wird archiviert.",
     "viewDeletedWorks": "Gelöschte ansehen",
     "deletedWorks": "Gelöschte Aufträge",
     "noDeletedWorks": "Keine gelöschten Aufträge",
-    "deletedAt": "Gelöscht"
+    "deletedAt": "Gelöscht",
+    "viewDeletedNotes": "Gelöschte anzeigen",
+    "deletedNotes": "Gelöschte Vorgänge",
+    "noDeletedNotes": "Keine gelöschten Vorgänge"
   },
   "noteDialog": {
-    "title": "Notiz hinzufügen",
+    "title": "Vorgang hinzufügen",
     "content": "Inhalt",
-    "contentPlaceholder": "Schreiben Sie Ihre Notiz hier...",
+    "contentPlaceholder": "Vorgang hier eingeben...",
     "date": "Datum",
     "cancel": "Abbrechen",
     "save": "Speichern",
     "required": "Inhalt ist erforderlich",
-    "saveError": "Notiz konnte nicht gespeichert werden"
+    "saveError": "Vorgang konnte nicht gespeichert werden"
   },
   "activityDialog": {
     "title": "Aktivität hinzufügen",
@@ -338,16 +342,16 @@
     "allContactsInfo": "Diese Seite zeigt alle Aktivitäten aus allen Kontakten."
   },
   "notes": {
-    "title": "Notizen",
-    "search": "Notizen suchen...",
-    "addNote": "Notiz hinzufügen",
-    "noNotes": "Keine Notizen gefunden",
-    "noResults": "Keine Notizen entsprechen Ihren Filtern",
+    "title": "Vorgänge",
+    "search": "Vorgänge suchen...",
+    "addNote": "Vorgang hinzufügen",
+    "noNotes": "Keine Vorgänge gefunden",
+    "noResults": "Keine Vorgänge passen zu den Filtern",
     "date": "Datum",
     "fromDate": "Von",
     "toDate": "Bis",
-    "deleteConfirm": "Notiz löschen",
-    "deleteMessage": "Möchten Sie diese Notiz wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
+    "deleteConfirm": "Vorgang löschen",
+    "deleteMessage": "Diesen Vorgang wirklich löschen? Dies kann nicht rückgängig gemacht werden.",
     "unassignedInfo": "Diese Seite zeigt nur nicht zugewiesene Notizen, die keinem Kontakt zugeordnet sind und wie ein Tagebuch genutzt werden können."
   },
   "reminders": {
@@ -719,7 +723,7 @@
     }
   },
   "pages": {
-    "notes": "Notizen Seite",
+    "notes": "Vorgänge Seite",
     "activities": "Aktivitäten Seite",
     "reminders": "Erinnerungen Seite"
   },
@@ -830,10 +834,10 @@
     }
   },
   "timelineSettings": {
-    "title": "Zeitstrahl",
-    "description": "Standard-Zeitraum für die globale Timeline und Aufträge aller Benutzer. Jeder Benutzer kann ihn pro Besuch manuell ändern.",
+    "title": "Vorgänge",
+    "description": "Standard-Zeitraum für Vorgänge und Aufträge aller Benutzer. Jeder Benutzer kann ihn pro Besuch manuell ändern.",
     "label": "Monate zurück",
-    "help": "0 = kein Datumsfilter (alle Notizen anzeigen).",
+    "help": "0 = kein Datumsfilter (alle Vorgänge anzeigen).",
     "invalid": "Die Monate müssen zwischen 0 und 60 liegen.",
     "save": "Bereich speichern",
     "saving": "Speichern...",
@@ -917,7 +921,11 @@
     "client": "Kunde",
     "exportExcel": "Nach Excel exportieren",
     "exporting": "Exportiere...",
-    "exportError": "Fehler beim Exportieren der Notizen"
+    "exportError": "Fehler beim Exportieren der Notizen",
+    "title": "Vorgänge",
+    "addNote": "Vorgang hinzufügen",
+    "noNotes": "Noch keine Vorgänge. Fügen Sie Vorgänge auf der Kontaktseite hinzu.",
+    "noResults": "Keine Vorgänge passen zu den Filtern"
   },
   "works": {
     "title": "Aufträge",
@@ -939,5 +947,16 @@
     "saving": "Speichern...",
     "save": "Speichern",
     "editTitle": "Auftrag bearbeiten"
+  },
+  "admin": {
+    "overview": {
+      "notes": "Vorgänge",
+      "deletedNotes": "Gelöschte Vorgänge"
+    },
+    "contactFields": {
+      "groups": {
+        "meerkat": "Vorgänge"
+      }
+    }
   }
 }

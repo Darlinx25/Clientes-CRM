@@ -8,7 +8,7 @@
     "dashboard": "Dashboard",
     "contacts": "Contacts",
     "activities": "Activities",
-    "notes": "Notes",
+    "notes": "Procedures",
     "network": "Network",
     "reminders": "Reminders",
     "settings": "Settings",
@@ -18,7 +18,8 @@
     "apiTokens": "API Tokens",
     "integrations": "Integrations",
     "data": "Data",
-    "works": "Jobs"
+    "works": "Jobs",
+    "timeline": "Procedures"
   },
   "dashboard": {
     "welcome": "Welcome to Meerkat CRM Dashboard",
@@ -259,17 +260,17 @@
     "howWeMet": "How We Met",
     "additionalInfo": "Additional Information",
     "timeline": "Timeline",
-    "noActivity": "No notes or activities yet",
-    "note": "Note",
+    "noActivity": "No procedures yet",
+    "note": "Procedure",
     "noDescription": "No description",
-    "addNote": "Add Note",
+    "addNote": "Add procedure",
     "addActivity": "Add Activity",
     "edit": "Edit",
     "save": "Save",
     "cancel": "Cancel",
     "delete": "Delete",
     "confirmDelete": "Are you sure you want to delete this item?",
-    "editNote": "Edit Note",
+    "editNote": "Edit procedure",
     "editActivity": "Edit Activity",
     "circles": "Circles",
     "addCircle": "Add Circle",
@@ -293,23 +294,26 @@
     "unarchive": "Unarchive",
     "archivedBadge": "Archived",
     "archiveConfirmation": "Are you sure you want to archive this contact? All reminders will be deleted. You can unarchive later, but reminders won't be restored.",
-    "notesTab": "Notes",
+    "notesTab": "Procedures",
     "worksTab": "Jobs",
     "confirmDeleteWork": "Are you sure you want to delete this job? It will be archived.",
     "viewDeletedWorks": "View deleted",
     "deletedWorks": "Deleted jobs",
     "noDeletedWorks": "No deleted jobs",
-    "deletedAt": "Deleted"
+    "deletedAt": "Deleted",
+    "viewDeletedNotes": "View deleted",
+    "deletedNotes": "Deleted procedures",
+    "noDeletedNotes": "No deleted procedures"
   },
   "noteDialog": {
-    "title": "Add Note",
+    "title": "Add procedure",
     "content": "Content",
-    "contentPlaceholder": "Write your note here...",
+    "contentPlaceholder": "Write the procedure here...",
     "date": "Date",
     "cancel": "Cancel",
     "save": "Save",
     "required": "Content is required",
-    "saveError": "Failed to save note"
+    "saveError": "Failed to save procedure"
   },
   "activityDialog": {
     "title": "Add Activity",
@@ -340,17 +344,17 @@
     "allContactsInfo": "This page lists every activity from every contact."
   },
   "notes": {
-    "title": "Notes",
-    "search": "Search notes...",
-    "addNote": "Add Note",
-    "noNotes": "No notes found",
-    "noResults": "No notes match your filters",
+    "title": "Procedures",
+    "search": "Search procedures...",
+    "addNote": "Add procedure",
+    "noNotes": "No procedures found",
+    "noResults": "No procedures match your filters",
     "date": "Date",
     "fromDate": "From",
     "toDate": "To",
-    "deleteConfirm": "Delete Note",
-    "deleteMessage": "Are you sure you want to delete this note? This action cannot be undone.",
-    "unassignedInfo": "This page displays only unassigned notes that are not part of a contact and can be used like a journal."
+    "deleteConfirm": "Delete procedure",
+    "deleteMessage": "Are you sure you want to delete this procedure? This action cannot be undone.",
+    "unassignedInfo": "This page displays only unassigned procedures that are not part of a contact."
   },
   "reminders": {
     "title": "Reminders",
@@ -454,8 +458,8 @@
       "contacts": "Contacts",
       "archivedContacts": "Archived contacts",
       "deletedContacts": "Deleted contacts",
-      "notes": "Notes",
-      "deletedNotes": "Deleted notes",
+      "notes": "Procedures",
+      "deletedNotes": "Deleted procedures",
       "activities": "Activities",
       "reminders": "Reminders",
       "reminderCompletions": "Reminder completions",
@@ -490,6 +494,11 @@
       "kinds": {
         "backup": "Full backup",
         "preUpgrade": "Pre-upgrade"
+      }
+    },
+    "contactFields": {
+      "groups": {
+        "meerkat": "Procedures"
       }
     }
   },
@@ -802,7 +811,7 @@
     }
   },
   "pages": {
-    "notes": "Notes Page",
+    "notes": "Procedures Page",
     "activities": "Activities Page",
     "reminders": "Reminders Page"
   },
@@ -913,16 +922,16 @@
     }
   },
   "timelineSettings": {
-    "title": "Timeline",
-    "description": "Default date range for the global timeline and Jobs for all users. Each user can still change it manually on each visit.",
+    "title": "Procedures",
+    "description": "Default date range for Procedures and Jobs for all users. Each user can still change it manually on each visit.",
     "label": "Months back",
-    "help": "0 = no date filter (show all notes).",
+    "help": "0 = no date filter (show all procedures).",
     "invalid": "Months must be between 0 and 60.",
     "save": "Save range",
     "saving": "Saving...",
     "saved": "Range updated",
-    "loadError": "Failed to load timeline range",
-    "saveError": "Failed to save timeline range"
+    "loadError": "Failed to load procedures range",
+    "saveError": "Failed to save procedures range"
   },
   "noteBilling": {
     "title": "Billing labels",
@@ -1000,7 +1009,11 @@
     "client": "Client",
     "exportExcel": "Export to Excel",
     "exporting": "Exporting...",
-    "exportError": "Failed to export notes"
+    "exportError": "Failed to export procedures",
+    "title": "Procedures",
+    "addNote": "Add procedure",
+    "noNotes": "No procedures yet. Add procedures from each client page.",
+    "noResults": "No procedures match your filters"
   },
   "works": {
     "title": "Jobs",

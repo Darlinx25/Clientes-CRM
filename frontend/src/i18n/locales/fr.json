@@ -17,7 +17,8 @@
     "apiTokens": "Jetons API",
     "integrations": "Intégrations",
     "data": "Données",
-    "works": "Travaux"
+    "works": "Travaux",
+    "timeline": "Démarches"
   },
   "dashboard": {
     "welcome": "Bienvenue sur le tableau de bord Meerkat CRM",
@@ -257,17 +258,17 @@
     "howWeMet": "Comment nous nous sommes rencontrés",
     "additionalInfo": "Informations supplémentaires",
     "timeline": "Chronologie",
-    "noActivity": "Aucune note ou activité pour l'instant",
-    "note": "Note",
+    "noActivity": "Aucune démarche pour le moment",
+    "note": "Démarche",
     "noDescription": "Aucune description",
-    "addNote": "Ajouter une note",
+    "addNote": "Ajouter une démarche",
     "addActivity": "Ajouter une activité",
     "edit": "Modifier",
     "save": "Enregistrer",
     "cancel": "Annuler",
     "delete": "Supprimer",
     "confirmDelete": "Êtes-vous sûr de vouloir supprimer cet élément ?",
-    "editNote": "Modifier la note",
+    "editNote": "Modifier la démarche",
     "editActivity": "Modifier l'activité",
     "circles": "Cercles",
     "addCircle": "Ajouter un cercle",
@@ -291,23 +292,26 @@
     "unarchive": "Désarchiver",
     "archivedBadge": "Archivé",
     "archiveConfirmation": "Êtes-vous sûr de vouloir archiver ce contact ? Tous les rappels seront supprimés. Vous pourrez le désarchiver plus tard, mais les rappels ne seront pas restaurés.",
-    "notesTab": "Notes",
+    "notesTab": "Démarches",
     "worksTab": "Travaux",
     "confirmDeleteWork": "Êtes-vous sûr de vouloir supprimer ce travail ? Il sera archivé.",
     "viewDeletedWorks": "Voir les supprimés",
     "deletedWorks": "Travaux supprimés",
     "noDeletedWorks": "Aucun travail supprimé",
-    "deletedAt": "Supprimé"
+    "deletedAt": "Supprimé",
+    "viewDeletedNotes": "Voir les supprimées",
+    "deletedNotes": "Démarches supprimées",
+    "noDeletedNotes": "Aucune démarche supprimée"
   },
   "noteDialog": {
-    "title": "Ajouter une note",
+    "title": "Ajouter une démarche",
     "content": "Contenu",
-    "contentPlaceholder": "Écrivez votre note ici...",
+    "contentPlaceholder": "Écrivez la démarche ici...",
     "date": "Date",
     "cancel": "Annuler",
     "save": "Enregistrer",
     "required": "Le contenu est requis",
-    "saveError": "Échec de l'enregistrement de la note"
+    "saveError": "Erreur lors de l'enregistrement de la démarche"
   },
   "activityDialog": {
     "title": "Ajouter une activité",
@@ -338,16 +342,16 @@
     "allContactsInfo": "Cette page répertorie toutes les activités de tous les contacts."
   },
   "notes": {
-    "title": "Notes",
-    "search": "Rechercher des notes...",
-    "addNote": "Ajouter une note",
-    "noNotes": "Aucune note trouvée",
-    "noResults": "Aucune note ne correspond à vos filtres",
+    "title": "Démarches",
+    "search": "Rechercher des démarches...",
+    "addNote": "Ajouter une démarche",
+    "noNotes": "Aucune démarche trouvée",
+    "noResults": "Aucune démarche ne correspond aux filtres",
     "date": "Date",
     "fromDate": "Du",
     "toDate": "Au",
-    "deleteConfirm": "Supprimer la note",
-    "deleteMessage": "Êtes-vous sûr de vouloir supprimer cette note ? Cette action est irréversible.",
+    "deleteConfirm": "Supprimer la démarche",
+    "deleteMessage": "Êtes-vous sûr de vouloir supprimer cette démarche ? Cette action est irréversible.",
     "unassignedInfo": "Cette page affiche uniquement les notes non assignées qui ne font pas partie d'un contact et peuvent être utilisées comme un journal."
   },
   "reminders": {
@@ -719,7 +723,7 @@
     }
   },
   "pages": {
-    "notes": "Page des notes",
+    "notes": "Page des démarches",
     "activities": "Page des activités",
     "reminders": "Page des rappels"
   },
@@ -830,10 +834,10 @@
     }
   },
   "timelineSettings": {
-    "title": "Chronologie",
-    "description": "Plage de dates par défaut pour la chronologie globale et les travaux de tous les utilisateurs. Chacun peut la modifier manuellement à chaque visite.",
+    "title": "Démarches",
+    "description": "Plage de dates par défaut pour les démarches et travaux de tous les utilisateurs. Chacun peut la modifier manuellement à chaque visite.",
     "label": "Mois en arrière",
-    "help": "0 = aucun filtre de date (afficher toutes les notes).",
+    "help": "0 = aucun filtre de date (afficher toutes les démarches).",
     "invalid": "Les mois doivent être compris entre 0 et 60.",
     "save": "Enregistrer la plage",
     "saving": "Enregistrement...",
@@ -917,7 +921,11 @@
     "client": "Client",
     "exportExcel": "Exporter vers Excel",
     "exporting": "Exportation...",
-    "exportError": "Échec de l'exportation des notes"
+    "exportError": "Échec de l'exportation des notes",
+    "title": "Démarches",
+    "addNote": "Ajouter une démarche",
+    "noNotes": "Aucune démarche pour le moment. Ajoutez des démarches depuis la fiche de chaque client.",
+    "noResults": "Aucune démarche ne correspond aux filtres"
   },
   "works": {
     "title": "Travaux",
@@ -939,5 +947,16 @@
     "saving": "Enregistrement...",
     "save": "Enregistrer",
     "editTitle": "Modifier le travail"
+  },
+  "admin": {
+    "overview": {
+      "notes": "Démarches",
+      "deletedNotes": "Démarches supprimées"
+    },
+    "contactFields": {
+      "groups": {
+        "meerkat": "Démarches"
+      }
+    }
   }
 }

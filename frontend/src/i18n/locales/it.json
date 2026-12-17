@@ -17,7 +17,8 @@
     "apiTokens": "Token API",
     "integrations": "Integrazioni",
     "data": "Dati",
-    "works": "Lavori"
+    "works": "Lavori",
+    "timeline": "Pratiche"
   },
   "dashboard": {
     "welcome": "Benvenuto nel Cruscotto di Meerkat CRM",
@@ -257,17 +258,17 @@
     "howWeMet": "Come ci siamo conosciuti",
     "additionalInfo": "Informazioni Aggiuntive",
     "timeline": "Cronologia",
-    "noActivity": "Ancora nessuna nota o attività",
-    "note": "Nota",
+    "noActivity": "Nessuna pratica ancora",
+    "note": "Pratica",
     "noDescription": "Nessuna descrizione",
-    "addNote": "Aggiungi Nota",
+    "addNote": "Aggiungi pratica",
     "addActivity": "Aggiungi Attività",
     "edit": "Modifica",
     "save": "Salva",
     "cancel": "Annulla",
     "delete": "Elimina",
     "confirmDelete": "Sei sicuro di voler eliminare questo elemento?",
-    "editNote": "Modifica Nota",
+    "editNote": "Modifica pratica",
     "editActivity": "Modifica Attività",
     "circles": "Cerchie",
     "addCircle": "Aggiungi Cerchia",
@@ -291,23 +292,26 @@
     "unarchive": "Ripristina",
     "archivedBadge": "Archiviato",
     "archiveConfirmation": "Sei sicuro di voler archiviare questo contatto? Tutti i promemoria verranno eliminati. Potrai ripristinarlo in seguito, ma i promemoria non verranno recuperati.",
-    "notesTab": "Note",
+    "notesTab": "Pratiche",
     "worksTab": "Lavori",
     "confirmDeleteWork": "Sei sicuro di voler eliminare questo lavoro? Verrà archiviato.",
     "viewDeletedWorks": "Vedi eliminati",
     "deletedWorks": "Lavori eliminati",
     "noDeletedWorks": "Nessun lavoro eliminato",
-    "deletedAt": "Eliminato"
+    "deletedAt": "Eliminato",
+    "viewDeletedNotes": "Vedi eliminate",
+    "deletedNotes": "Pratiche eliminate",
+    "noDeletedNotes": "Nessuna pratica eliminata"
   },
   "noteDialog": {
-    "title": "Aggiungi Nota",
+    "title": "Aggiungi pratica",
     "content": "Contenuto",
-    "contentPlaceholder": "Scrivi qui la tua nota...",
+    "contentPlaceholder": "Scrivi la pratica qui...",
     "date": "Data",
     "cancel": "Annulla",
     "save": "Salva",
     "required": "Il contenuto è obbligatorio",
-    "saveError": "Impossibile salvare la nota"
+    "saveError": "Errore nel salvare la pratica"
   },
   "activityDialog": {
     "title": "Aggiungi Attività",
@@ -338,16 +342,16 @@
     "allContactsInfo": "Questa pagina elenca tutte le attività di tutti i contatti."
   },
   "notes": {
-    "title": "Note",
-    "search": "Cerca note...",
-    "addNote": "Aggiungi Nota",
-    "noNotes": "Nessuna nota trovata",
-    "noResults": "Nessuna nota corrisponde ai filtri",
+    "title": "Pratiche",
+    "search": "Cerca pratiche...",
+    "addNote": "Aggiungi pratica",
+    "noNotes": "Nessuna pratica trovata",
+    "noResults": "Nessuna pratica corrisponde ai filtri",
     "date": "Data",
     "fromDate": "Dal",
     "toDate": "Al",
-    "deleteConfirm": "Elimina Nota",
-    "deleteMessage": "Sei sicuro di voler eliminare questa nota? Questa azione non può essere annullata.",
+    "deleteConfirm": "Elimina pratica",
+    "deleteMessage": "Sei sicuro di voler eliminare questa pratica? Questa azione non può essere annullata.",
     "unassignedInfo": "Questa pagina mostra solo le note non assegnate che non fanno parte di un contatto e possono essere usate come un diario."
   },
   "reminders": {
@@ -719,7 +723,7 @@
     }
   },
   "pages": {
-    "notes": "Pagina Note",
+    "notes": "Pagina Pratiche",
     "activities": "Pagina Attività",
     "reminders": "Pagina Promemoria"
   },
@@ -830,10 +834,10 @@
     }
   },
   "timelineSettings": {
-    "title": "Timeline",
-    "description": "Intervallo di date predefinito per la timeline globale e i lavori di tutti gli utenti. Ognuno può modificarlo manualmente a ogni visita.",
+    "title": "Pratiche",
+    "description": "Intervallo di date predefinito per pratiche e lavori di tutti gli utenti. Ognuno può modificarlo manualmente a ogni visita.",
     "label": "Mesi indietro",
-    "help": "0 = nessun filtro data (mostra tutte le note).",
+    "help": "0 = nessun filtro data (mostra tutte le pratiche).",
     "invalid": "I mesi devono essere tra 0 e 60.",
     "save": "Salva intervallo",
     "saving": "Salvataggio...",
@@ -917,7 +921,11 @@
     "client": "Cliente",
     "exportExcel": "Esporta in Excel",
     "exporting": "Esportazione...",
-    "exportError": "Impossibile esportare le note"
+    "exportError": "Impossibile esportare le note",
+    "title": "Pratiche",
+    "addNote": "Aggiungi pratica",
+    "noNotes": "Nessuna pratica ancora. Aggiungi pratiche dalla scheda di ogni cliente.",
+    "noResults": "Nessuna pratica corrisponde ai filtri"
   },
   "works": {
     "title": "Lavori",
@@ -939,5 +947,16 @@
     "saving": "Salvataggio...",
     "save": "Salva",
     "editTitle": "Modifica lavoro"
+  },
+  "admin": {
+    "overview": {
+      "notes": "Pratiche",
+      "deletedNotes": "Pratiche eliminate"
+    },
+    "contactFields": {
+      "groups": {
+        "meerkat": "Pratiche"
+      }
+    }
   }
 }

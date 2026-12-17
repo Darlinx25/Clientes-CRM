@@ -39,8 +39,8 @@ export default function WorksTable({ works, billingConfig, onBillingChanged }: P
           <TableRow>
             <TableCell sx={{ width: 44, p: 0.5 }} />
             <TableCell sx={{ width: 130 }}>{t('timelinePage.date', 'Fecha')}</TableCell>
-            <TableCell sx={{ width: '20%' }}>{t('timelinePage.client', 'Cliente')}</TableCell>
-            <TableCell>{t('works.work', 'Trabajo')}</TableCell>
+            <TableCell sx={{ width: '24%' }}>{t('timelinePage.client', 'Cliente')}</TableCell>
+            <TableCell sx={{ width: '28%' }}>{t('works.work', 'Trabajo')}</TableCell>
             <TableCell sx={{ width: 160 }}>{t('works.registeredBy', 'Registrado por')}</TableCell>
             <TableCell sx={{ width: 190 }}>{t('noteBilling.title', 'Estado')}</TableCell>
           </TableRow>
